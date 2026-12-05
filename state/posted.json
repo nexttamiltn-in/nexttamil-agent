@@ -1,5 +1,69 @@
 {
- "done": {},
+ "done": {
+  "2026-12-05:buzz": {
+   "title": "இந்த வாரம் சினிமா: இந்த வாரம் ஓடிடி ரிலீஸ் மற்றும் சினிமா அப்டேட்",
+   "url": "https://nexttamil.in/?p=308",
+   "id": 308,
+   "status": "draft",
+   "when": "draft"
+  },
+  "2026-12-05:campus": {
+   "title": "NEO MBBS Clinical Boot Camp: ஃப்யூச்சர் டாக்டர்ஸுக்கு செம ட்ரெய்னிங்!",
+   "url": "https://nexttamil.in/?p=314",
+   "id": 314,
+   "status": "draft",
+   "when": "draft"
+  },
+  "2026-12-05:decoded": {
+   "title": "வானம் ஏன் நீல நிறமாக இருக்கிறது? ரேலே சிதறல் சயின்ஸ்",
+   "url": "https://nexttamil.in/?p=320",
+   "id": 320,
+   "status": "draft",
+   "when": "draft"
+  },
+  "2026-12-05:money-talks": {
+   "title": "கிரெடிட் கார்டு கடன் சிக்கல்: ஸ்டூடண்ட்ஸ் கவனத்திற்கு",
+   "url": "https://nexttamil.in/?p=316",
+   "id": 316,
+   "status": "draft",
+   "when": "draft"
+  },
+  "2026-12-05:play": {
+   "title": "LA Olympics 2028: புதிய IOA டீம் செம மாஸ் பிளான்!",
+   "url": "https://nexttamil.in/?p=312",
+   "id": 312,
+   "status": "draft",
+   "when": "draft"
+  },
+  "2026-12-05:spotlight": {
+   "title": "ஹாஸ்டல் நூடுல்ஸ் ரெசிபி: 10 நிமிடத்தில் சுவையான சமையல்",
+   "url": "https://nexttamil.in/?p=322",
+   "id": 322,
+   "status": "draft",
+   "when": "draft"
+  },
+  "2026-12-05:tech-drop": {
+   "title": "AI செய்திகள்: PIB அப்டேட் சொல்லும் மேட்டர்",
+   "url": "https://nexttamil.in/?p=310",
+   "id": 310,
+   "status": "draft",
+   "when": "draft"
+  },
+  "2026-12-05:trending": {
+   "title": "Aston Villa vs Crystal Palace match update",
+   "url": "https://nexttamil.in/?p=306",
+   "id": 306,
+   "status": "draft",
+   "when": "draft"
+  },
+  "2026-12-05:whats-next": {
+   "title": "காலையில் காபி குடிக்கலாமா? சயின்ஸ் சொல்வது என்ன?",
+   "url": "https://nexttamil.in/?p=318",
+   "id": 318,
+   "status": "draft",
+   "when": "draft"
+  }
+ },
  "seen": [
   "6cdbb6c4aba0843d",
   "d8de7cb2027f9ae0",
@@ -15,8 +79,36 @@
   "ee55f39c63cbfadc",
   "40ebfaffc083d1d2",
   "b9171dc6688d4d75",
-  "74baa273724c5289"
+  "74baa273724c5289",
+  "6d41f3ef3f2969df",
+  "3990426f2c10bcec",
+  "72a3b9786a7568e6",
+  "585a7918b8ad36d3",
+  "023b1aa66449b6cb"
  ],
- "titles": [],
- "seeds": {}
+ "titles": [
+  "Aston Villa vs Crystal Palace match update",
+  "இந்த வாரம் சினிமா: இந்த வாரம் ஓடிடி ரிலீஸ் மற்றும் சினிமா அப்டேட்",
+  "AI செய்திகள்: PIB அப்டேட் சொல்லும் மேட்டர்",
+  "LA Olympics 2028: புதிய IOA டீம் செம மாஸ் பிளான்!",
+  "NEO MBBS Clinical Boot Camp: ஃப்யூச்சர் டாக்டர்ஸுக்கு செம ட்ரெய்னிங்!",
+  "கிரெடிட் கார்டு கடன் சிக்கல்: ஸ்டூடண்ட்ஸ் கவனத்திற்கு",
+  "காலையில் காபி குடிக்கலாமா? சயின்ஸ் சொல்வது என்ன?",
+  "வானம் ஏன் நீல நிறமாக இருக்கிறது? ரேலே சிதறல் சயின்ஸ்",
+  "ஹாஸ்டல் நூடுல்ஸ் ரெசிபி: 10 நிமிடத்தில் சுவையான சமையல்"
+ ],
+ "seeds": {
+  "money-student": [
+   "credit card traps"
+  ],
+  "next-amazing": [
+   "science of everyday things"
+  ],
+  "dec-howit": [
+   "why the sky is blue"
+  ],
+  "spot-cooking": [
+   "10-minute hostel recipes"
+  ]
+ }
 }
