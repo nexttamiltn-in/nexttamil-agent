@@ -11,10 +11,16 @@ from . import config
 
 API = "https://generativelanguage.googleapis.com/v1beta"
 DEFAULT_MODELS = ["gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-2.0-flash"]
+DEADLINE = None   # set by main.py for every post: time.monotonic() value after which we give up
 
 
 class LLMError(Exception):
     pass
+
+
+def _check_deadline():
+    if DEADLINE is not None and time.monotonic() > DEADLINE:
+        raise LLMError("time budget for this post is over (Gemini too slow / overloaded)")
 
 
 def _key():
@@ -57,6 +63,7 @@ def _call_model(model, system, prompt, temperature, retries):
         gen["thinkingConfig"] = {"thinkingBudget": 0}
     last = "no attempt made"
     for attempt in range(retries):
+        _check_deadline()
         payload = {"systemInstruction": {"parts": [{"text": system}]},
                    "contents": [{"role": "user", "parts": [{"text": prompt}]}], "generationConfig": gen}
         try:
@@ -75,8 +82,13 @@ def _call_model(model, system, prompt, temperature, retries):
                 time.sleep(3)
                 continue
         last = "%s HTTP %s: %s" % (model, r.status_code, r.text[:250])
-        if r.status_code in (429, 500, 502, 503, 504):
-            time.sleep(min(90, 8 * (2 ** attempt)) + random.random() * 3)   # overloaded -> back off
+        if r.status_code == 429:
+            if "perday" in r.text.lower().replace(" ", "").replace("_", ""):
+                break                                   # today's free quota of this model is finished -> next model
+            time.sleep(min(30, 10 * (attempt + 1)))
+            continue
+        if r.status_code in (500, 502, 503, 504):
+            time.sleep(6 * (2 ** attempt) + random.random() * 3)   # overloaded -> short back-off
             continue
         if r.status_code == 400 and "thinking" in r.text.lower() and "thinkingConfig" in gen:
             gen.pop("thinkingConfig", None)
@@ -85,7 +97,7 @@ def _call_model(model, system, prompt, temperature, retries):
     return False, last
 
 
-def generate_json(system, prompt, temperature=0.85, retries=4):
+def generate_json(system, prompt, temperature=0.85, retries=2):
     configured = list(config.GEMINI_MODELS) or list(DEFAULT_MODELS)
     tried, last = [], "no model was tried"
     for batch in (configured, None):
