@@ -1,0 +1,95 @@
+"""Minimal WordPress REST client (application password auth)."""
+import time
+
+import requests
+
+from . import config
+
+
+class WPError(Exception):
+    pass
+
+
+class WP:
+    def __init__(self, site, user, app_password):
+        self.api = site.rstrip("/") + "/wp-json/wp/v2"
+        self.s = requests.Session()
+        self.s.auth = (user, app_password.replace(" ", ""))
+        self.s.headers.update({"User-Agent": "NextTamilAgent/2.0"})
+        self._cats = {}
+
+    def _req(self, method, path, **kw):
+        last = None
+        for i in range(3):
+            try:
+                r = self.s.request(method, self.api + path, timeout=90, **kw)
+            except requests.RequestException as e:
+                last = str(e)
+                time.sleep(4 * (i + 1))
+                continue
+            if r.status_code in (429, 500, 502, 503, 504):
+                last = "HTTP %s" % r.status_code
+                time.sleep(5 * (i + 1))
+                continue
+            if r.status_code >= 400:
+                raise WPError("%s %s -> HTTP %s: %s" % (method, path, r.status_code, r.text[:300]))
+            return r
+        raise WPError("%s %s failed: %s" % (method, path, last))
+
+    def me(self):
+        return self._req("GET", "/users/me", params={"context": "edit"}).json()
+
+    def cat_id(self, slug):
+        if slug in self._cats:
+            return self._cats[slug]
+        data = self._req("GET", "/categories", params={"slug": slug, "per_page": 5}).json()
+        if not data and slug != config.DEFAULT_CAT:
+            return self.cat_id(config.DEFAULT_CAT)       # unsure / missing -> Trending
+        if not data:
+            raise WPError("Category '%s' not found on the site" % slug)
+        self._cats[slug] = data[0]["id"]
+        return data[0]["id"]
+
+    def tag_ids(self, names):
+        ids = []
+        for n in names:
+            n = (n or "").strip()
+            if not n:
+                continue
+            try:
+                found = self._req("GET", "/tags", params={"search": n, "per_page": 10}).json()
+                hit = next((t for t in found if t["name"].lower() == n.lower()), None)
+                if hit:
+                    ids.append(hit["id"])
+                    continue
+                ids.append(self._req("POST", "/tags", json={"name": n}).json()["id"])
+            except WPError as e:
+                msg = str(e)
+                if "term_exists" in msg and "term_id" in msg:
+                    import re
+                    m = re.search(r'"term_id":\s*(\d+)', msg)
+                    if m:
+                        ids.append(int(m.group(1)))
+        return ids
+
+    def upload(self, data, filename, alt, title):
+        r = self._req("POST", "/media", data=data, headers={
+            "Content-Disposition": 'attachment; filename="%s"' % filename, "Content-Type": "image/jpeg"})
+        mid = r.json()["id"]
+        try:
+            self._req("POST", "/media/%d" % mid, json={"alt_text": alt, "title": title, "caption": ""})
+        except WPError:
+            pass
+        return mid
+
+    def recent(self, cat_id=None, limit=3):
+        params = {"per_page": limit, "_fields": "id,link,title", "status": "publish"}
+        if cat_id:
+            params["categories"] = cat_id
+        out = []
+        for p in self._req("GET", "/posts", params=params).json():
+            out.append({"link": p["link"], "title": p["title"]["rendered"]})
+        return out
+
+    def create_post(self, payload):
+        return self._req("POST", "/posts", json=payload).json()

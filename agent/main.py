@@ -1,0 +1,332 @@
+"""Next Tamil daily agent: creates today's 10 posts (9 categories + 1 night extra) and schedules them."""
+import argparse
+import datetime as dt
+import json
+import os
+import random
+import sys
+import time
+import traceback
+
+from . import config, content, llm, prompts, sources
+from .wp import WP, WPError
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+STATE_PATH = os.path.join(ROOT, "state", "posted.json")
+OUT_DIR = os.path.join(ROOT, "out")
+
+
+# ---------------------------------------------------------------- state
+def load_state():
+    try:
+        with open(STATE_PATH, encoding="utf-8") as f:
+            s = json.load(f)
+    except Exception:
+        s = {}
+    for k, v in (("done", {}), ("seen", []), ("titles", []), ("seeds", {})):
+        s.setdefault(k, v)
+    return s
+
+
+def save_state(s):
+    s["seen"] = s["seen"][-800:]
+    s["titles"] = s["titles"][-150:]
+    keep = sorted(s["done"])[-120:]
+    s["done"] = {k: s["done"][k] for k in keep}
+    os.makedirs(os.path.dirname(STATE_PATH), exist_ok=True)
+    with open(STATE_PATH, "w", encoding="utf-8") as f:
+        json.dump(s, f, ensure_ascii=False, indent=1)
+
+
+# ---------------------------------------------------------------- planning
+def pick_mode(slot, idx, today):
+    modes = slot["modes"]
+    return modes[(today.toordinal() + idx) % len(modes)]
+
+
+def pick_seed(mode, state, today, slot_id):
+    used = state["seeds"].get(mode["id"], [])
+    pool = [s for s in mode["seeds"] if s not in used]
+    if not pool:
+        state["seeds"][mode["id"]] = []
+        pool = list(mode["seeds"])
+    return random.Random("%s-%s" % (today, slot_id)).choice(pool)
+
+
+def source_texts(item):
+    if not item:
+        return []
+    out = [item["title"]]
+    for r in item.get("related", []):
+        out += [r.get("title", ""), r.get("snippet", "")]
+    return out
+
+
+# ---------------------------------------------------------------- writing
+def validate(d, min_words, src_texts):
+    hard, soft = [], []
+    for k in ("title", "slug", "focus_keyword", "meta_description", "excerpt", "body_html"):
+        if not str(d.get(k) or "").strip():
+            hard.append("missing key: " + k)
+    if hard:
+        return hard, soft
+    body = content.sanitize(d["body_html"])
+    wc = content.word_count(body)
+    if wc < min_words:
+        hard.append("body too short (%d words, need at least %d)" % (wc, min_words))
+    ov = content.overlap(body, src_texts)
+    if ov > 2:
+        hard.append("copied wording from the sources (%d long matches) - rewrite fully in your own words" % ov)
+    kw = d["focus_keyword"].strip().lower()
+    if kw not in d["title"].lower():
+        soft.append("title")
+    if kw not in d["meta_description"].lower():
+        soft.append("meta")
+    return hard, soft
+
+
+def write(slot, mode, item, seed, state, today):
+    min_words = 380 if item else 480
+    prompt = prompts.build(config.CATS[slot["cat"]]["label"], mode, item, seed, state["titles"][-40:],
+                           today.isoformat(), min_words)
+    feedback = ""
+    for _ in range(2):
+        data = llm.generate_json(prompts.SYSTEM, prompt + feedback)
+        if not isinstance(data, dict):
+            feedback = "\n\nReturn a single JSON object."
+            continue
+        if data.get("skip") and item:
+            print("   AI skipped this story (sensitive)")
+            return None
+        hard, soft = validate(data, min_words, source_texts(item))
+        if hard:
+            print("   problems:", "; ".join(hard))
+            feedback = "\n\nYOUR LAST ANSWER HAD PROBLEMS. Fix them and return the complete JSON again: " + "; ".join(hard)
+            continue
+        kw = data["focus_keyword"].strip()
+        if "title" in soft and len(kw) + len(data["title"]) < 78:
+            data["title"] = "%s: %s" % (kw, data["title"])
+        if "meta" in soft:
+            data["meta_description"] = ("%s - %s" % (kw, data["meta_description"]))[:158]
+        return data
+    return None
+
+
+def make_article(slot, mode, state, today):
+    attempts = []
+    if mode["kind"] in ("news", "trends"):
+        try:
+            items = sources.candidates(mode, set(state["seen"]))
+        except Exception as e:
+            print("   source fetch failed:", e)
+            items = []
+        attempts += [(mode, it, None) for it in items]
+        fb = slot["fallback"]
+        attempts.append((fb, None, pick_seed(fb, state, today, slot["id"])))
+    else:
+        attempts.append((mode, None, pick_seed(mode, state, today, slot["id"])))
+    for m, item, seed in attempts:
+        data = write(slot, m, item, seed, state, today)
+        if data:
+            return m, item, seed, data
+        if item:
+            state["seen"].append(item["id"])
+    return None
+
+
+# ---------------------------------------------------------------- run
+def schedule_times(slots, now, today):
+    """Slot publish times in IST; anything already past is pushed to 'soon' with 20-minute spacing."""
+    out, earliest = {}, now + dt.timedelta(minutes=4)
+    for s in slots:
+        h, m = map(int, s["time"].split(":"))
+        t = dt.datetime.combine(today, dt.time(h, m), tzinfo=config.IST)
+        t = max(t, earliest)
+        out[s["id"]] = t
+        earliest = t + dt.timedelta(minutes=20)
+    return out
+
+
+def active_slots(only=None):
+    slots = []
+    for s in config.SLOTS:
+        env = s.get("optional_env")
+        if env and os.environ.get(env, "true").strip().lower() in ("false", "0", "no", "off"):
+            continue
+        if only and s["id"] != only:
+            continue
+        slots.append(s)
+    return slots
+
+
+def check():
+    ok = True
+    for k in ("WP_URL", "WP_USER", "WP_APP_PASSWORD", "GEMINI_API_KEY"):
+        have = bool(os.environ.get(k))
+        print("%-16s %s" % (k, "OK" if have else "MISSING"))
+        ok &= have
+    if not ok:
+        return 1
+    try:
+        wp = WP(config.SITE_URL, os.environ["WP_USER"], os.environ["WP_APP_PASSWORD"])
+        me = wp.me()
+        print("WordPress login OK as:", me.get("name"), "| roles:", me.get("roles"))
+        print("Author bio set:", "yes" if (me.get("description") or "").strip() else "NO - add it in Users > Profile")
+        for slug in config.CATS:
+            try:
+                print("  category %-12s id=%s" % (slug, wp.cat_id(slug)))
+            except WPError as e:
+                print("  category", slug, "MISSING", e)
+    except Exception as e:
+        print("WordPress check FAILED:", e)
+        return 1
+    try:
+        d = llm.generate_json("Reply with JSON only.", 'Return {"ok": true}')
+        print("Gemini OK:", d)
+    except Exception as e:
+        print("Gemini check FAILED:", e)
+        return 1
+    try:
+        t = sources.google_trends_india()
+        print("Google Trends OK: %d items, top = %s" % (len(t), t[0]["title"] if t else "-"))
+    except Exception as e:
+        print("Google Trends failed (will fall back to Google News):", e)
+    return 0
+
+
+def run(mode_name, only, force):
+    dry = mode_name == "dry_run"
+    state = load_state()
+    now = dt.datetime.now(config.IST)
+    today = now.date()
+    slots = active_slots(only)
+    todo = [s for s in slots if force or dry or ("%s:%s" % (today, s["id"])) not in state["done"]]
+    if not todo:
+        print("Nothing to do - all %d slots for %s are already done." % (len(slots), today))
+        return 0
+    print("Plan for %s: %d post(s) -> %s" % (today, len(todo), ", ".join(s["id"] for s in todo)))
+    times = schedule_times(todo, now, today)
+    wp = None
+    if not dry:
+        wp = WP(config.SITE_URL, os.environ["WP_USER"], os.environ["WP_APP_PASSWORD"])
+        wp.me()
+    post_mode = os.environ.get("POST_MODE", "schedule").strip().lower()   # schedule | draft
+    os.makedirs(OUT_DIR, exist_ok=True)
+    made, failed = 0, []
+    try:
+        from .imagegen import ImageMaker
+        maker = ImageMaker().__enter__()
+    except Exception as e:
+        print("!! image engine failed to start:", e)
+        maker = None
+    try:
+        for n, slot in enumerate(todo):
+            key = "%s:%s" % (today, slot["id"])
+            idx = config.SLOTS.index(slot)
+            mode = pick_mode(slot, idx, today)
+            print("\n[%d/%d] %s (%s) -> %s" % (n + 1, len(todo), slot["id"], slot["time"], mode["label"]))
+            try:
+                res = make_article(slot, mode, state, today)
+                if not res:
+                    raise RuntimeError("no usable article produced")
+                m, item, seed, data = res
+                title = data["title"].strip()
+                slug = content.clean_slug(data.get("slug"))
+                cat_slug = slot["cat"] if slot["cat"] in config.CATS else config.DEFAULT_CAT
+                srcs = [item] + [{"source": r.get("source"), "link": r.get("link")} for r in item.get("related", []) if r.get("link")] if item else []
+                related = []
+                if wp:
+                    cid = wp.cat_id(cat_slug)
+                    related = wp.recent(cid, 3)
+                    if len(related) < 3:
+                        related += [r for r in wp.recent(None, 4) if r not in related][: 3 - len(related)]
+                html_final = content.build_html(data, srcs, related, m.get("health", False), m.get("sensitive", False))
+                img = None
+                if maker:
+                    try:
+                        img = maker.render(cat_slug, data.get("image_headline") or title, data.get("image_emoji"))
+                    except Exception as e:
+                        print("   image failed:", e)
+                if dry:
+                    with open(os.path.join(OUT_DIR, "%s.json" % slot["id"]), "w", encoding="utf-8") as f:
+                        json.dump({"slot": slot["id"], "category": cat_slug, "mode": m["label"], "data": data,
+                                   "html": html_final}, f, ensure_ascii=False, indent=1)
+                    if img:
+                        with open(os.path.join(OUT_DIR, "%s.jpg" % slot["id"]), "wb") as f:
+                            f.write(img)
+                    print("   preview saved:", title)
+                else:
+                    media_id = wp.upload(img, "%s.jpg" % slug, title, title) if img else None
+                    payload = {"title": title, "slug": slug, "content": html_final, "excerpt": data["excerpt"].strip(),
+                               "categories": [wp.cat_id(cat_slug)], "tags": wp.tag_ids((data.get("tags") or [])[:5]),
+                               "meta": {"rank_math_focus_keyword": data["focus_keyword"].strip(),
+                                        "rank_math_description": data["meta_description"].strip()}}
+                    if media_id:
+                        payload["featured_media"] = media_id
+                    if post_mode == "draft":
+                        payload["status"] = "draft"
+                    else:
+                        payload["status"] = "future"
+                        payload["date_gmt"] = times[slot["id"]].astimezone(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%S")
+                    r = wp.create_post(payload)
+                    if "rank_math_focus_keyword" not in (r.get("meta") or {}):
+                        print("   NOTE: Rank Math fields not saved - install/activate the nexttamil-bridge plugin")
+                    state["done"][key] = {"title": title, "url": r.get("link"), "id": r.get("id"), "status": r.get("status"),
+                                          "when": payload.get("date_gmt", "draft")}
+                    state["titles"].append(title)
+                    if item:
+                        state["seen"].append(item["id"])
+                    if seed:
+                        state["seeds"].setdefault(m["id"], []).append(seed)
+                    save_state(state)
+                    print("   %s: %s" % (r.get("status"), r.get("link")))
+                made += 1
+            except Exception as e:
+                failed.append(slot["id"])
+                print("   FAILED:", e)
+                traceback.print_exc()
+                if not dry:
+                    save_state(state)
+            time.sleep(8)   # stay inside the free-tier rate limit
+    finally:
+        if maker:
+            maker.__exit__()
+        if not dry:
+            save_state(state)
+    if dry:
+        write_preview()
+    print("\nDone. created=%d failed=%s" % (made, failed or "none"))
+    return 1 if failed else 0
+
+
+def write_preview():
+    rows = []
+    for f in sorted(os.listdir(OUT_DIR)):
+        if f.endswith(".json"):
+            d = json.load(open(os.path.join(OUT_DIR, f), encoding="utf-8"))
+            img = f[:-5] + ".jpg"
+            rows.append('<section style="max-width:760px;margin:30px auto;font-family:sans-serif"><h2>%s - %s</h2>%s%s</section>' % (
+                d["category"], d["data"]["title"], '<img src="%s" style="width:100%%">' % img if os.path.exists(os.path.join(OUT_DIR, img)) else "", d["html"]))
+    with open(os.path.join(OUT_DIR, "index.html"), "w", encoding="utf-8") as f:
+        f.write("<!doctype html><meta charset=utf-8><title>Preview</title>" + "".join(rows))
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--mode", default=os.environ.get("MODE", "live"), choices=["live", "dry_run", "check"])
+    ap.add_argument("--only", default=os.environ.get("ONLY", "").strip() or None)
+    ap.add_argument("--force", action="store_true", default=os.environ.get("FORCE", "").lower() == "true")
+    a = ap.parse_args()
+    if a.mode == "check":
+        sys.exit(check())
+    if a.mode == "live":
+        missing = [k for k in ("WP_USER", "WP_APP_PASSWORD", "GEMINI_API_KEY") if not os.environ.get(k)]
+        if missing:
+            sys.exit("Missing secrets: %s" % ", ".join(missing))
+    elif not os.environ.get("GEMINI_API_KEY"):
+        sys.exit("Missing secret: GEMINI_API_KEY")
+    sys.exit(run(a.mode, a.only, a.force))
+
+
+if __name__ == "__main__":
+    main()

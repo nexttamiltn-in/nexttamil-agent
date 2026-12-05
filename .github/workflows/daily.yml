@@ -1,0 +1,77 @@
+name: Next Tamil daily posts
+
+on:
+  schedule:
+    - cron: "30 23 * * *"        # 05:00 IST every day - creates & schedules the day's 10 posts
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "check = test logins | dry_run = write previews only | live = really post"
+        type: choice
+        options: [live, dry_run, check]
+        default: live
+      only:
+        description: "Only this slot id (e.g. trending, buzz, wellness) - optional"
+        required: false
+        default: ""
+      force:
+        description: "Create again even if the slot is already done today"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: nexttamil-daily
+  cancel-in-progress: false
+
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install Python packages
+        run: pip install -r requirements.txt
+
+      - name: Install fonts + browser (for feature images)
+        run: |
+          sudo apt-get update -y
+          sudo apt-get install -y fonts-noto-core fonts-noto-color-emoji
+          python -m playwright install --with-deps chromium
+
+      - name: Run agent
+        env:
+          WP_URL: ${{ secrets.WP_URL }}
+          WP_USER: ${{ secrets.WP_USER }}
+          WP_APP_PASSWORD: ${{ secrets.WP_APP_PASSWORD }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODELS: ${{ vars.GEMINI_MODELS }}
+          ENABLE_WELLNESS: ${{ vars.ENABLE_WELLNESS }}
+          POST_MODE: ${{ vars.POST_MODE }}
+          MODE: ${{ github.event.inputs.mode || 'live' }}
+          ONLY: ${{ github.event.inputs.only }}
+          FORCE: ${{ github.event.inputs.force }}
+        run: python -m agent.main
+
+      - name: Save state (what was already posted)
+        if: always()
+        run: |
+          git config user.name "nexttamil-bot"
+          git config user.email "bot@nexttamil.in"
+          git add state/posted.json || true
+          git diff --cached --quiet || (git commit -m "state: $(date -u +%F)" && git push)
+
+      - name: Upload previews (dry_run)
+        if: always() && github.event.inputs.mode == 'dry_run'
+        uses: actions/upload-artifact@v4
+        with:
+          name: previews
+          path: out/
