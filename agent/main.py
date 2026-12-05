@@ -63,7 +63,8 @@ def source_texts(item):
 
 
 # ---------------------------------------------------------------- writing
-def validate(d, min_words, src_texts):
+def validate(d, floor, src_texts):
+    """hard = reject the draft, soft = auto-fixed later."""
     hard, soft = [], []
     for k in ("title", "slug", "focus_keyword", "meta_description", "excerpt", "body_html"):
         if not str(d.get(k) or "").strip():
@@ -72,8 +73,8 @@ def validate(d, min_words, src_texts):
         return hard, soft
     body = content.sanitize(d["body_html"])
     wc = content.word_count(body)
-    if wc < min_words:
-        hard.append("body too short (%d words, need at least %d)" % (wc, min_words))
+    if wc < floor:
+        hard.append("body far too short (%d words, need at least %d)" % (wc, floor))
     ov = content.overlap(body, src_texts)
     if ov > 2:
         hard.append("copied wording from the sources (%d long matches) - rewrite fully in your own words" % ov)
@@ -85,11 +86,36 @@ def validate(d, min_words, src_texts):
     return hard, soft
 
 
+def expand(data, target):
+    """Evergreen posts only: ask for 2-3 extra sections when the first draft is short."""
+    have = content.word_count(data["body_html"])
+    need = max(150, target - have + 40)
+    prompt = ("Below is the HTML body of a Tamil article for Next Tamil titled: %s\n"
+              "It is too short. Write 2 to 3 ADDITIONAL <h2> sections (about %d Tamil words in total) that add NEW, useful and accurate details, "
+              "examples, exact steps, myths-vs-facts or fun facts that are NOT already covered. Same voice (Gen Z Tamil-English, light humour), "
+              "only well-established facts, same allowed tags, no closing question.\n"
+              'Return JSON only: {"extra_html": "..."}\n\nARTICLE:\n%s' % (data["title"], need, data["body_html"][:7000]))
+    try:
+        r = llm.generate_json(prompts.SYSTEM, prompt)
+    except llm.LLMError as e:
+        print("   expand skipped:", str(e)[:120])
+        return data
+    extra = content.sanitize((r or {}).get("extra_html", "")) if isinstance(r, dict) else ""
+    if content.word_count(extra) < 80:
+        return data
+    body = data["body_html"]
+    i = body.rfind("<p>")
+    data["body_html"] = (body[:i] + extra + body[i:]) if i > 0 else body + extra
+    print("   expanded: %d -> %d words" % (have, content.word_count(data["body_html"])))
+    return data
+
+
 def write(slot, mode, item, seed, state, today):
-    min_words = 380 if item else 480
+    target = 380 if item else 480
+    floor = 200 if item else 180
     prompt = prompts.build(config.CATS[slot["cat"]]["label"], mode, item, seed, state["titles"][-40:],
-                           today.isoformat(), min_words)
-    feedback = ""
+                           today.isoformat(), target)
+    feedback, best = "", None
     for _ in range(2):
         data = llm.generate_json(prompts.SYSTEM, prompt + feedback)
         if not isinstance(data, dict):
@@ -98,18 +124,30 @@ def write(slot, mode, item, seed, state, today):
         if data.get("skip") and item:
             print("   AI skipped this story (sensitive)")
             return None
-        hard, soft = validate(data, min_words, source_texts(item))
+        hard, soft = validate(data, floor, source_texts(item))
         if hard:
             print("   problems:", "; ".join(hard))
             feedback = "\n\nYOUR LAST ANSWER HAD PROBLEMS. Fix them and return the complete JSON again: " + "; ".join(hard)
             continue
-        kw = data["focus_keyword"].strip()
-        if "title" in soft and len(kw) + len(data["title"]) < 78:
-            data["title"] = "%s: %s" % (kw, data["title"])
-        if "meta" in soft:
-            data["meta_description"] = ("%s - %s" % (kw, data["meta_description"]))[:158]
-        return data
-    return None
+        wc = content.word_count(data["body_html"])
+        if best is None or wc > best[1]:
+            best = (data, wc, soft)
+        if wc >= target:
+            break
+        print("   draft has %d words (target %d)" % (wc, target))
+        feedback = ("\n\nYour last draft had only %d words but the target is %d. Return the complete JSON again with a much longer body_html: "
+                    "add more sections, concrete examples, steps and fun facts (keep every other rule)." % (wc, target))
+    if not best:
+        return None
+    data, wc, soft = best
+    if wc < target and not item:
+        data = expand(data, target)
+    kw = data["focus_keyword"].strip()
+    if "title" in soft and len(kw) + len(data["title"]) < 78:
+        data["title"] = "%s: %s" % (kw, data["title"])
+    if "meta" in soft:
+        data["meta_description"] = ("%s - %s" % (kw, data["meta_description"]))[:158]
+    return data
 
 
 def make_article(slot, mode, state, today):
