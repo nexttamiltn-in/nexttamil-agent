@@ -1,4 +1,4 @@
-"""Gemini (free tier) with retries, model fallback, auto-discovery and robust JSON parsing."""
+"""Gemini (free tier): model fallback, dead-model memory, cool-downs, time budget, robust JSON parsing."""
 import json
 import os
 import random
@@ -10,8 +10,12 @@ import requests
 from . import config
 
 API = "https://generativelanguage.googleapis.com/v1beta"
-DEFAULT_MODELS = ["gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-2.0-flash"]
-DEADLINE = None   # set by main.py for every post: time.monotonic() value after which we give up
+# '-latest' aliases always point to the current flash model, so they survive model retirements
+DEFAULT_MODELS = ["gemini-flash-latest", "gemini-flash-lite-latest", "gemini-2.5-flash", "gemini-2.5-flash-lite"]
+DEADLINE = None     # set by main.py for every post: time.monotonic() value after which we give up
+DEAD = {}           # model -> reason: never try again during this run (404, daily quota finished, 403)
+COOL = {}           # model -> time.monotonic() until which we skip it (per-minute limits)
+GOOD = [None]       # last model that worked: tried first next time
 
 
 class LLMError(Exception):
@@ -37,9 +41,9 @@ def _discover_models():
         r.raise_for_status()
         names = [m["name"].split("/")[-1] for m in r.json().get("models", [])
                  if "generateContent" in m.get("supportedGenerationMethods", [])]
-        flash = sorted([n for n in names if "flash" in n and "image" not in n and "tts" not in n
-                        and "live" not in n and "exp" not in n], reverse=True)
-        return flash[:4]
+        flash = [n for n in names if "flash" in n and not any(x in n for x in ("image", "tts", "live", "exp", "audio", "omni"))]
+        flash.sort(key=lambda n: (0 if "latest" in n else 1, n), reverse=False)
+        return flash[:5]
     except Exception:
         return []
 
@@ -57,7 +61,7 @@ def _parse(text):
 
 
 def _call_model(model, system, prompt, temperature, retries):
-    """Returns (True, parsed_json) or (False, error_text)."""
+    """Returns (ok, result_or_error_text)."""
     gen = {"temperature": temperature, "topP": 0.95, "maxOutputTokens": 8192, "responseMimeType": "application/json"}
     if "2.5" in model:
         gen["thinkingConfig"] = {"thinkingBudget": 0}
@@ -81,32 +85,57 @@ def _call_model(model, system, prompt, temperature, retries):
                 last = "%s bad response: %s" % (model, e)
                 time.sleep(3)
                 continue
-        last = "%s HTTP %s: %s" % (model, r.status_code, r.text[:250])
+        body = r.text
+        last = "%s HTTP %s: %s" % (model, r.status_code, " ".join(body.split())[:200])
+        flat = body.lower().replace(" ", "").replace("_", "")
+        if r.status_code in (404, 403):
+            DEAD[model] = last
+            break
         if r.status_code == 429:
-            if "perday" in r.text.lower().replace(" ", "").replace("_", ""):
-                break                                   # today's free quota of this model is finished -> next model
-            time.sleep(min(30, 10 * (attempt + 1)))
-            continue
+            if "perday" in flat or "limit:0" in flat:
+                DEAD[model] = last        # free quota of this model is finished / not available for this key
+                break
+            COOL[model] = time.monotonic() + 75
+            break                         # per-minute limit -> use another model now, come back later
         if r.status_code in (500, 502, 503, 504):
             time.sleep(6 * (2 ** attempt) + random.random() * 3)   # overloaded -> short back-off
             continue
-        if r.status_code == 400 and "thinking" in r.text.lower() and "thinkingConfig" in gen:
+        if r.status_code == 400 and "thinking" in body.lower() and "thinkingConfig" in gen:
             gen.pop("thinkingConfig", None)
             continue
-        break   # 400/403/404: this model will not work, try the next one
+        break   # other 400: this model will not work for this request
     return False, last
 
 
 def generate_json(system, prompt, temperature=0.85, retries=2):
     configured = list(config.GEMINI_MODELS) or list(DEFAULT_MODELS)
-    tried, last = [], "no model was tried"
-    for batch in (configured, None):
-        models = batch if batch is not None else [m for m in _discover_models() if m not in tried]
-        for model in models:
-            tried.append(model)
-            ok, res = _call_model(model, system, prompt, temperature, retries)
-            if ok:
-                return res
-            last = res
-            print("   gemini %s failed -> %s" % (model, res[:160]))
-    raise LLMError("All Gemini models failed (%s). Last error: %s" % (", ".join(tried) or "none", last))
+    tried, last, discovered = [], "no model was tried", None
+    for _round in range(3):
+        for batch in ("configured", "discovered"):
+            if batch == "configured":
+                models = configured
+            else:
+                if discovered is None:
+                    discovered = _discover_models()
+                models = [m for m in discovered if m not in configured]
+            if GOOD[0] in models:
+                models = [GOOD[0]] + [m for m in models if m != GOOD[0]]
+            for model in models:
+                if model in DEAD or COOL.get(model, 0) > time.monotonic():
+                    continue
+                tried.append(model)
+                ok, res = _call_model(model, system, prompt, temperature, retries)
+                if ok:
+                    if GOOD[0] != model:
+                        print("   using Gemini model:", model)
+                    GOOD[0] = model
+                    return res
+                last = res
+                print("   gemini %s failed -> %s" % (model, res[:170]))
+        waits = [t - time.monotonic() for m, t in COOL.items() if m not in DEAD and t > time.monotonic()]
+        if not waits:
+            break
+        _check_deadline()
+        time.sleep(min(60, max(1, min(waits))))      # every usable model is cooling down -> wait a little
+    dead = "; ".join("%s: %s" % (m, r[:70]) for m, r in DEAD.items())
+    raise LLMError("All Gemini models failed. tried=%s | last=%s | unavailable=%s" % (", ".join(tried) or "none", last, dead or "none"))
