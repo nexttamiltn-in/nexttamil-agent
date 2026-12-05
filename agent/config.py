@@ -24,7 +24,7 @@ DEFAULT_CAT = "trending"   # if a category is missing / unsure -> Trending
 # Gemini models tried in order (free tier). Override with the GEMINI_MODELS variable.
 # NOTE: GitHub passes unset variables as an EMPTY string, so use `or` (not a default argument)
 GEMINI_MODELS = [m.strip() for m in (os.environ.get("GEMINI_MODELS") or
-                 "gemini-2.5-flash,gemini-2.5-flash-lite,gemini-2.0-flash").split(",") if m.strip()]
+                 "gemini-flash-latest,gemini-flash-lite-latest,gemini-2.5-flash,gemini-2.5-flash-lite").split(",") if m.strip()]
 
 # Headlines containing these are skipped (tragedy / crime / sensitive) - safer for AdSense & readers
 BLOCK_WORDS = [
