@@ -213,6 +213,7 @@ def run(mode_name, only, force):
     post_mode = os.environ.get("POST_MODE", "schedule").strip().lower()   # schedule | draft
     os.makedirs(OUT_DIR, exist_ok=True)
     made, failed = 0, []
+    run_start = time.monotonic()
     try:
         from .imagegen import ImageMaker
         maker = ImageMaker().__enter__()
@@ -221,6 +222,12 @@ def run(mode_name, only, force):
         maker = None
     try:
         for n, slot in enumerate(todo):
+            if time.monotonic() - run_start > 35 * 60:
+                rest = [s["id"] for s in todo[n:]]
+                print("\nTime budget (35 min) used. Not started:", ", ".join(rest), "-> run the workflow again to finish them.")
+                failed.extend(rest)
+                break
+            llm.DEADLINE = time.monotonic() + 300      # max 5 minutes per post
             key = "%s:%s" % (today, slot["id"])
             idx = config.SLOTS.index(slot)
             mode = pick_mode(slot, idx, today)
@@ -312,6 +319,11 @@ def write_preview():
 
 
 def main():
+    try:
+        sys.stdout.reconfigure(line_buffering=True)    # show the log live in GitHub Actions
+        sys.stderr.reconfigure(line_buffering=True)
+    except Exception:
+        pass
     ap = argparse.ArgumentParser()
     ap.add_argument("--mode", default=os.environ.get("MODE", "live"), choices=["live", "dry_run", "check"])
     ap.add_argument("--only", default=os.environ.get("ONLY", "").strip() or None)
