@@ -59,12 +59,17 @@ def build(cat_label, mode, item, seed, recent_titles, today, min_words):
         p.append("COLUMN BRIEF: %s" % mode["brief"])
     if item:
         p.append("\nSOURCE ITEMS (facts only - never copy wording):\n" + _fmt_item(item))
-        p.append("\nTASK: write an original article about this story for our young readers, using only the facts above plus very well-known background. "
-                 "Length about %d-%d words of Tamil." % (min_words + 80, min_words + 300))
+        p.append("\nTASK: write an original article about this story for our young readers, using only the facts above plus very well-known background.\n"
+                 "LENGTH (very important - earlier drafts were far too short): at least %d Tamil words in body_html = hook (60-80 words) + TL;DR + "
+                 "4 <h2> sections of 80-110 words each (short paragraphs and one list) + closing question (30-50 words). "
+                 "If facts are thin, make the sections 'What we know', 'What we don't know yet', 'Why it matters to students', 'What to watch next'." % (min_words + 40))
     else:
         p.append("\nTOPIC AREA: %s" % seed)
         p.append("\nTASK: choose ONE specific, searchable angle inside this topic area (a question a student would really Google) and write an original, "
-                 "genuinely useful article. Only well-established facts. Length about %d-%d words of Tamil." % (min_words + 100, min_words + 300))
+                 "genuinely useful article. Only well-established facts.\n"
+                 "LENGTH (very important - earlier drafts were far too short): at least %d Tamil words in body_html = hook (70-90 words) + TL;DR + "
+                 "5 <h2> sections of 100-130 words each (3 short paragraphs, or a list plus a paragraph) + closing question (40-60 words). "
+                 "Add concrete examples, exact steps and numbers you are sure about." % (min_words + 60))
     if recent_titles:
         p.append("\nDo NOT repeat or closely resemble these recent titles:\n- " + "\n- ".join(recent_titles))
     p.append("\n" + SPEC)
