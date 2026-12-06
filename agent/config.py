@@ -153,12 +153,16 @@ SLOTS = [
         N("next-space", "Space & science", "ISRO OR NASA OR space discovery"),
         NEXT_AMAZING,
         N("next-future", "Future tech: EV, robots, AI", "robot OR electric vehicle OR future technology"),
-        N("next-world-fun", "உலகின் வினோத செய்திகள்", "funny OR weird OR unusual news world")]},
+        N("next-world-fun", "உலகின் வினோத செய்திகள்", "weird news OR bizarre OR unbelievable OR world record OR amazing discovery", "world",
+          brief="Fun, harmless, amazing world-level stories only. Skip anything that could be a hoax or satire unless several outlets cover it.")]},
     {"id": "decoded", "cat": "decoded", "time": "18:00", "fallback": DEC_HOWIT, "modes": [
         DEC_MOBILE, DEC_HEALTH, DEC_HOWIT, DEC_MENTAL]},
     {"id": "spotlight", "cat": "spotlight", "time": "19:30", "fallback": SPOT_FASHION, "modes": [
         N("spot-india-weird", "இந்தியாவின் விசித்திர நிகழ்வுகள்", "weird OR bizarre OR unusual incident India viral"),
-        SPOT_FASHION, SPOT_DESIGN, SPOT_COOK]},
+        N("spot-fashion-news", "உலக fashion & style news", "fashion week OR sneaker release OR viral outfit OR streetwear trend", "world",
+          brief="Fashion news from around the world. Talk about looks, trends, collections and drops - never about private lives or bodies of real people."),
+        N("spot-design-news", "உலக design & creativity news", "design award OR logo redesign OR product design OR architecture OR viral poster", "world"),
+        SPOT_COOK, SPOT_FASHION, SPOT_DESIGN]},
     # extra post at night. Set ENABLE_WELLNESS=false to switch it off (recommended until AdSense is approved)
     {"id": "wellness", "cat": "decoded", "time": "23:00", "fallback": WELL_SEX, "modes": [WELL_SEX],
      "optional_env": "ENABLE_WELLNESS"},
