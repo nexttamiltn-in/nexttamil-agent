@@ -41,7 +41,12 @@ def blocked(text):
 
 
 def google_news(query, lang="en", limit=12):
-    params = "hl=ta&gl=IN&ceid=IN:ta" if lang == "ta" else "hl=en-IN&gl=IN&ceid=IN:en"
+    if lang == "ta":
+        params = "hl=ta&gl=IN&ceid=IN:ta"
+    elif lang == "world":                      # global (US edition) results for world-level stories
+        params = "hl=en-US&gl=US&ceid=US:en"
+    else:
+        params = "hl=en-IN&gl=IN&ceid=IN:en"
     url = "https://news.google.com/rss/search?q=%s&%s" % (quote(query + " when:2d"), params)
     root = ET.fromstring(_get(url))
     items = []
