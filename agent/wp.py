@@ -93,3 +93,14 @@ class WP:
 
     def create_post(self, payload):
         return self._req("POST", "/posts", json=payload).json()
+
+    def find_pages(self, slug=None, search=None):
+        params = {"per_page": 20, "status": "publish,draft,pending,private", "_fields": "id,link,slug,status,title"}
+        if slug:
+            params["slug"] = slug
+        if search:
+            params["search"] = search
+        return self._req("GET", "/pages", params=params).json()
+
+    def create_page(self, payload):
+        return self._req("POST", "/pages", json=payload).json()
