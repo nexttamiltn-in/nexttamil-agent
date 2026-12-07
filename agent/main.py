@@ -304,7 +304,9 @@ def run(mode_name, only, force):
                     media_id = wp.upload(img, "%s.jpg" % slug, title, title) if img else None
                     payload = {"title": title, "slug": slug, "content": html_final, "excerpt": data["excerpt"].strip(),
                                "categories": [wp.cat_id(cat_slug)], "tags": wp.tag_ids((data.get("tags") or [])[:5]),
-                               "meta": {"rank_math_focus_keyword": data["focus_keyword"].strip(),
+                               "meta": {"nx_focus_keyword": data["focus_keyword"].strip(),
+                                        "nx_meta_description": data["meta_description"].strip(),
+                                        "rank_math_focus_keyword": data["focus_keyword"].strip(),
                                         "rank_math_description": data["meta_description"].strip()}}
                     if media_id:
                         payload["featured_media"] = media_id
@@ -314,8 +316,8 @@ def run(mode_name, only, force):
                         payload["status"] = "future"
                         payload["date_gmt"] = times[slot["id"]].astimezone(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%S")
                     r = wp.create_post(payload)
-                    if "rank_math_focus_keyword" not in (r.get("meta") or {}):
-                        print("   NOTE: Rank Math fields not saved - install/activate the nexttamil-bridge plugin")
+                    if "nx_focus_keyword" not in (r.get("meta") or {}):
+                        print("   NOTE: focus keyword NOT saved - install/activate the NextTamil Bridge plugin v1.1 (Plugins page)")
                     state["done"][key] = {"title": title, "url": r.get("link"), "id": r.get("id"), "status": r.get("status"),
                                           "when": payload.get("date_gmt", "draft")}
                     state["titles"].append(title)
@@ -344,6 +346,19 @@ def run(mode_name, only, force):
     return 1 if failed else 0
 
 
+def run_pages():
+    from . import pages
+    wp = WP(config.SITE_URL, os.environ["WP_USER"], os.environ["WP_APP_PASSWORD"])
+    print("Logged in as:", wp.me().get("name"))
+    made, skipped = pages.create_all(wp)
+    for x in made:
+        print("CREATED :", x)
+    for x in skipped:
+        print("SKIPPED :", x)
+    print("Done. created=%d skipped=%d" % (len(made), len(skipped)))
+    return 0
+
+
 def write_preview():
     rows = []
     for f in sorted(os.listdir(OUT_DIR)):
@@ -363,12 +378,17 @@ def main():
     except Exception:
         pass
     ap = argparse.ArgumentParser()
-    ap.add_argument("--mode", default=os.environ.get("MODE", "live"), choices=["live", "dry_run", "check"])
+    ap.add_argument("--mode", default=os.environ.get("MODE", "live"), choices=["live", "dry_run", "check", "pages"])
     ap.add_argument("--only", default=os.environ.get("ONLY", "").strip() or None)
     ap.add_argument("--force", action="store_true", default=os.environ.get("FORCE", "").lower() == "true")
     a = ap.parse_args()
     if a.mode == "check":
         sys.exit(check())
+    if a.mode == "pages":
+        missing = [k for k in ("WP_USER", "WP_APP_PASSWORD") if not os.environ.get(k)]
+        if missing:
+            sys.exit("Missing secrets: %s" % ", ".join(missing))
+        sys.exit(run_pages())
     if a.mode == "live":
         missing = [k for k in ("WP_USER", "WP_APP_PASSWORD", "GEMINI_API_KEY") if not os.environ.get(k)]
         if missing:
