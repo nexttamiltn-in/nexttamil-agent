@@ -1,4 +1,4 @@
-"""All settings for the Next Tamil youth news agent. Edit here, nothing else needs touching."""
+"""All settings for the Next Tamil news agent (20 posts a day for Tamil readers aged 15-50). Edit here only."""
 import os
 from zoneinfo import ZoneInfo
 
@@ -21,12 +21,11 @@ CATS = {
 }
 DEFAULT_CAT = "trending"   # if a category is missing / unsure -> Trending
 
-# Gemini models tried in order (free tier). Override with the GEMINI_MODELS variable.
-# NOTE: GitHub passes unset variables as an EMPTY string, so use `or` (not a default argument)
+# Gemini models tried in order (free tier). GitHub passes unset variables as "", so use `or`.
 GEMINI_MODELS = [m.strip() for m in (os.environ.get("GEMINI_MODELS") or
                  "gemini-flash-latest,gemini-flash-lite-latest,gemini-2.5-flash,gemini-2.5-flash-lite").split(",") if m.strip()]
 
-# Headlines containing these are skipped (tragedy / crime / sensitive) - safer for AdSense & readers
+# Headlines containing these are skipped (tragedy / crime / sensitive)
 BLOCK_WORDS = [
     "murder", "rape", "suicide", "killed", "dead", "death", "dies", "died", "stabbed", "molest", "assault",
     "terror", "riot", "communal", "lynch", "acid attack", "porn", "betting", "casino", "gambling", "obituary",
@@ -34,11 +33,13 @@ BLOCK_WORDS = [
 ]
 
 
-def N(id, label, query, lang="en", brief=""):
-    return {"id": id, "kind": "news", "label": label, "query": query, "lang": lang, "brief": brief}
+def N(id, label, query, lang="en", brief="", when="2d"):
+    """News mode: headlines from Google News RSS. lang: en | ta | world. when: how far back (2d, 7d...)."""
+    return {"id": id, "kind": "news", "label": label, "query": query, "lang": lang, "brief": brief, "when": when}
 
 
 def E(id, label, brief, seeds, health=False, sensitive=False):
+    """Evergreen mode: an original, useful article on a sub-topic picked from `seeds`."""
     return {"id": id, "kind": "evergreen", "label": label, "brief": brief, "seeds": seeds,
             "health": health, "sensitive": sensitive}
 
@@ -46,124 +47,213 @@ def E(id, label, brief, seeds, health=False, sensitive=False):
 TRENDS = {"id": "trends", "kind": "trends", "label": "Google Trends India - இன்று அதிகம் தேடப்படுவது",
           "brief": "Explain WHY this is trending in India today, what people are searching, and what readers should know."}
 
-# ---------- evergreen modes (original explainers, no source needed) ----------
-FB_TREND = E("fb-trending", "Viral internet culture",
-             "Fun explainer about internet / social-media culture that Gen Z loves.",
+# ======================= evergreen topics (original explainers / guides) =======================
+FB_TREND = E("fb-trending", "Viral internet culture", "Fun explainer about internet and social-media culture.",
              ["viral challenge explained", "meme origin story", "why a song or reel goes viral", "Gen Z slang explained",
               "social media trend of the month", "internet culture then vs now", "viral app everyone is using",
               "how creators earn on Instagram and YouTube"])
-FB_TECH = E("fb-tech", "Tech tips & explainers", "Practical, useful tech tip or buying guide for students.",
-            ["phone battery care myths", "free AI tools for students", "laptop buying guide for college",
-             "budget earbuds checklist", "how to spot fake apps", "Wi-Fi speed tips", "smartphone camera tips",
-             "free cloud storage tricks"])
-BUZZ_FUN = E("buzz-funfacts", "Cinema & pop-culture fun facts", "Fun trivia column about cinema and pop culture. Only well-known, verifiable trivia.",
+FB_TECH = E("fb-tech", "Tech tips & explainers", "Practical, useful tech tip or buying guide for everyday users.",
+            ["phone battery care myths", "free AI tools for daily life", "laptop buying guide", "budget earbuds checklist",
+             "how to spot fake apps", "Wi-Fi speed tips", "smartphone camera tips", "free cloud storage tricks"])
+BUZZ_FUN = E("buzz-funfacts", "Cinema & pop-culture fun facts", "Fun trivia about cinema and pop culture. Only well-known, verifiable trivia.",
              ["Tamil cinema trivia", "how film songs get made", "how VFX works", "origin of famous movie dialogues",
               "OTT binge-watching psychology", "why sequels work", "how movie trailers are made", "film music instruments facts"])
+TV_FUN = E("tv-funfacts", "Tamil TV & serial trivia", "Light, nostalgic column about Tamil television, serials and shows. Only well-known facts.",
+           ["history of Tamil TV channels", "most loved Tamil serial themes", "why serials get extended", "dubbed serials craze",
+            "reality shows format explained", "how TRP ratings work", "festival special programmes", "TV vs OTT habits of families"])
 PLAY_FUN = E("play-funfacts", "Sports fun facts & records", "Fun facts and well-known records from sports.",
              ["cricket rules most people miss", "strange sports records", "how the IPL auction works", "esports careers",
               "Olympic fun facts", "fitness habits of athletes", "kabaddi basics", "science of a cricket swing"])
-CAMPUS_REL = E("campus-relationship", "Relationship & friendship tips",
-               "Helpful, respectful relationship / friendship advice for 15-25 year olds. No explicit content.",
-               ["friendship red flags", "how to handle a crush respectfully", "coping with a breakup", "long-distance friendship tips",
+GAME_TRICKS = E("game-tricks", "Game tricks & tips", "Legal gameplay tips, settings and strategy for popular mobile / PC games. NO cheats, hacks, mods or account trading.",
+                ["Free Fire beginner tips", "BGMI sensitivity and controls settings", "Minecraft survival basics", "fixing lag in mobile games",
+                 "best phone settings for gaming", "esports career basics", "safe gaming for kids and parental controls",
+                 "free-to-play without overspending", "game top-up scam warnings", "improve aim with practice routines"])
+CAMPUS_REL = E("campus-relationship", "Relationships & friendship tips",
+               "Helpful, respectful relationship, family and friendship advice for adults and teens. No explicit content.",
+               ["friendship red flags", "handling a crush respectfully", "coping with a breakup", "long-distance friendship tips",
                 "dealing with peer pressure", "how to say no politely", "toxic vs healthy relationships",
-                "making new friends in college", "ghosting and communication", "family expectations vs your dreams"])
-CAMPUS_STUDY = E("campus-study", "Study & exam hacks", "Practical study techniques that actually work.",
+                "work-life balance with family", "ghosting and communication", "family expectations vs your dreams"])
+CAMPUS_STUDY = E("campus-study", "Study & exam hacks", "Practical learning techniques for students and adult learners.",
                  ["Pomodoro and focus tricks", "last-week exam plan", "how to take notes", "memory techniques",
-                  "avoid phone distraction while studying", "group study rules", "handling exam fear",
-                  "using AI to learn without cheating", "sleep before exams", "mock test strategy"])
-CAMPUS_CAREER = E("campus-career", "College life & career for freshers", "Career and college life guidance for students.",
-                  ["first internship tips", "LinkedIn profile for freshers", "skills that pay well", "resume mistakes",
-                   "freelancing basics for students", "hostel life survival", "choosing a degree after 12th",
-                   "public speaking confidence", "government exam preparation basics", "portfolio project ideas"])
-MONEY_STUDENT = E("money-student", "Money tips for students & first jobs", "Simple money habits. Educational only, never investment advice.",
-                  ["50-30-20 rule for pocket money", "UPI safety rules", "how to save for a phone", "credit card traps",
-                   "first salary planning", "emergency fund basics", "student discounts", "how inflation affects you",
-                   "avoiding instant loan apps", "needs vs wants"])
-MONEY_SIDE = E("money-sidehustle", "Side hustles & skills to earn", "Legal, realistic ways students can earn. No get-rich-quick claims.",
-               ["freelancing skills", "selling handmade items online", "YouTube earning basics", "content writing gigs",
-                "photo editing gigs", "online tutoring", "stock photography", "digital skills with demand"])
+                  "avoid phone distraction while studying", "handling exam fear", "using AI to learn without cheating",
+                  "sleep before exams", "mock test strategy", "learning new skills after 30"])
+JOB_APPLY = E("job-apply", "Jobs: how to apply & prepare", "Step-by-step guidance on finding and applying for jobs safely, for freshers, career changers and women returning to work.",
+              ["how to apply for government jobs online", "TNPSC exam steps for beginners", "resume for freshers", "common interview questions",
+               "work-from-home job scams to avoid", "LinkedIn profile tips", "career-break comeback for women", "documents needed for job applications",
+               "e-Sevai services guide for job seekers", "how to check if a job notification is genuine"])
+MONEY_HOME = E("money-home", "Money tips for families & first jobs", "Simple money habits for homemakers, working people and first-jobbers. Educational only, never investment advice.",
+               ["monthly budget for a family", "chit fund and savings safety", "gold buying basics (educational)", "bank account types explained",
+                "avoiding instant loan apps", "insurance basics explained", "UPI safety rules", "legit side income from home",
+                "needs vs wants", "emergency fund basics"])
+LOAN_GUIDE = E("loan-guide", "Bank loans explained", "Plain-language explainers on loans and credit. Educational only - never tell readers to borrow or invest.",
+               ["home loan basics", "personal loan vs gold loan", "CIBIL score explained", "how EMI is calculated", "education loan steps",
+                "two-wheeler loan tips", "loan app traps", "what a good credit score means", "prepayment and foreclosure basics"])
+GOV_SERVICES = E("gov-services", "Aadhaar, PAN, licence & govt services", "Step-by-step help with Indian government services. Tell readers to confirm on the official website.",
+                 ["Aadhaar update steps", "link PAN with Aadhaar", "apply for driving licence online", "ration card services",
+                  "voter ID services", "DigiLocker usage", "birth and community certificate online", "passport application steps",
+                  "how to spot fake government websites"])
+NETWORK_TIPS = E("network-tips", "Mobile network, recharge & data tips", "Useful tips about mobile networks, recharge plans and data.",
+                 ["improve mobile network signal", "choose a recharge plan wisely", "VoLTE and Wi-Fi calling", "data saving tips",
+                  "eSIM basics", "port to another network step by step", "block spam calls", "recharge cashback offers - how to compare",
+                  "why internet gets slow in the evening"])
+VEHICLE_TIPS = E("vehicle-tips", "Bike & car tips", "Practical guidance for bike and car owners and buyers.",
+                 ["bike mileage tips", "car maintenance basics", "helmet and seatbelt safety", "choosing your first bike",
+                  "EV vs petrol basics", "monsoon driving tips", "insurance renewal basics", "tyre care and pressure", "used bike buying checklist"])
 NEXT_AMAZING = E("next-amazing", "ஆச்சரியமான தகவல்கள்", "Amazing, well-established facts that make readers say 'wow'. No unverified claims.",
                  ["human body facts", "space facts", "animal superpowers", "ocean mysteries", "ancient Tamil engineering facts",
                   "brain facts", "weird world records", "inventions made by accident", "India firsts", "science of everyday things"])
-DEC_MOBILE = E("dec-mobile", "யாருக்கும் தெரியாத mobile tips", "Hidden but genuinely useful phone tips. Give exact steps (menu paths).",
+DEC_MOBILE = E("dec-mobile", "யாருக்கும் தெரியாத mobile tricks", "Hidden but genuinely useful phone tips. Give exact steps (menu paths).",
                ["WhatsApp hidden features", "Google Maps tricks", "Instagram hidden settings", "Android battery saver tricks",
                 "screenshot and screen-record tips", "Google Lens uses", "YouTube hidden features", "Tamil typing tricks on phone",
                 "phone storage cleanup", "privacy settings everyone should change", "UPI app tricks", "phone camera hidden modes"])
-DEC_HEALTH = E("dec-health", "Health & fitness explained (myths vs facts)", "General health awareness for students, myth vs fact style.",
-               ["sleep myths", "screen time and eyes", "hydration facts", "junk food truths", "posture for students",
-                "home exercise basics", "sunlight and vitamin D myths", "energy drinks truth", "skin care basics",
-                "summer heat health"], health=True)
+DEC_HEALTH = E("dec-health", "Health & fitness explained (myths vs facts)", "General health awareness, myth vs fact style.",
+               ["sleep myths", "screen time and eyes", "hydration facts", "junk food truths", "posture and back care",
+                "home exercise basics", "sunlight and vitamin D myths", "energy drinks truth", "skin care basics", "summer heat health"],
+               health=True)
+WOMEN_WELLNESS = E("women-wellness", "Wellbeing for women & families", "Supportive everyday wellbeing for homemakers and working women. General awareness only.",
+                   ["healthy breakfast for busy mornings", "iron-rich Tamil foods", "stress management for homemakers", "posture and back care at desk or kitchen",
+                    "seasonal skin and hair care", "building a sleep routine", "walking and home workout basics", "me-time ideas that cost nothing",
+                    "balancing job and home", "kids' everyday health habits (general)"], health=True)
 DEC_HOWIT = E("dec-howit", "How it works / Why does it happen?", "Simple explainer of how something everyday works.",
               ["how GPS works", "why phones heat up", "how UPI works", "how Wi-Fi works", "why the sky is blue",
-               "how search engines rank pages", "how batteries age", "how earthquakes happen", "how AI chatbots work",
-               "how a rocket launches"])
-DEC_MENTAL = E("dec-mental", "Mental wellbeing & sleep for students", "Supportive, practical wellbeing tips. Mention talking to a counsellor when needed.",
-               ["exam stress coping", "doomscrolling effects", "building a sleep routine", "dealing with loneliness",
-                "comparison on social media", "journaling basics", "digital detox tips", "when to talk to a counsellor"],
-               health=True)
-SPOT_FASHION = E("spot-fashion", "Fashion & style", "Fun, budget-friendly fashion and style guide for students.",
-                 ["college outfit ideas", "sneaker care", "budget fashion hacks", "festival outfit ideas", "colour matching basics",
-                  "thrift shopping tips", "hairstyle trends", "accessories on a budget", "traditional meets modern looks",
-                  "fashion mistakes to avoid"])
+               "how search engines rank pages", "how batteries age", "how earthquakes happen", "how AI chatbots work", "how a rocket launches"])
+DEC_MENTAL = E("dec-mental", "Mental wellbeing & sleep", "Supportive, practical wellbeing tips. Mention talking to a counsellor when needed.",
+               ["exam and work stress coping", "doomscrolling effects", "building a sleep routine", "dealing with loneliness",
+                "comparison on social media", "journaling basics", "digital detox tips", "when to talk to a counsellor"], health=True)
+FASHION_WOMEN = E("fashion-women", "Fashion, beauty & style for women", "Fun, budget-friendly fashion and beauty guide for girls and women of all ages.",
+                  ["saree draping styles", "kurti styling ideas", "office wear for working women", "festival outfit planning", "jewellery pairing basics",
+                   "budget wardrobe capsule", "hairstyle ideas", "skin care basics for Indian weather", "makeup basics for beginners", "colour matching for skin tones"])
+STYLE_MEN = E("style-men", "Men's style & grooming", "Practical, budget-friendly style and grooming ideas for men.",
+              ["casual shirt styling", "sneaker care", "grooming basics", "wedding wear for men", "watches and accessories", "beard care basics",
+               "dressing for interviews", "colour combinations that work"])
 SPOT_DESIGN = E("spot-design", "Design & creativity", "Beginner friendly design guide with free tools.",
                 ["Canva tips for beginners", "logo design basics", "room decor on a budget", "UI design basics", "colour psychology",
                  "typography tips", "poster design tricks", "phone wallpaper aesthetics", "design careers", "free design tools"])
-SPOT_COOK = E("spot-cooking", "Cooking & food", "Easy, safe, budget recipes with ingredient list and steps.",
-              ["10-minute hostel recipes", "street-food style at home", "egg recipes variety", "quick healthy snacks",
-               "instant noodles upgrade ideas", "millet recipes", "budget biryani hacks", "smoothies and shakes", "chutney varieties",
-               "cooking mistakes beginners make"])
+COOK_TAMIL = E("cook-tamil", "சமையல் & கிச்சன் டிப்ஸ்", "Easy, safe, budget Tamil kitchen recipes with ingredient list and numbered steps.",
+               ["quick breakfast ideas", "kids lunch box recipes", "sunday special non-veg dishes", "healthy millet dishes", "south Indian gravies",
+                "festival sweets", "pressure cooker hacks", "idli dosa batter troubleshooting", "chutney and podi varieties", "street food at home",
+                "10-minute hostel and bachelor recipes", "tiffin sambar tricks"])
+HOME_LIFE = E("home-life", "Useful household items & home hacks", "Practical home and kitchen ideas, buying guides and cleaning hacks for families.",
+              ["kitchen organisers worth buying", "space-saving ideas for small homes", "cleaning hacks", "budget home appliances buying guide",
+               "water saving tips", "balcony garden basics", "storage ideas", "safe pest control tips", "electricity bill saving tips", "gift ideas under 500 rupees"])
+ACCESSORIES = E("accessories", "Useful accessories & gadgets", "Buying guides for useful everyday accessories. No brand bashing, no fake claims.",
+                ["phone cases and screen guards", "power bank buying guide", "earbuds vs neckband", "smartwatch features that matter",
+                 "car accessories that are useful", "bike accessories and helmet safety", "laptop accessories", "travel essentials checklist"])
 WELL_SEX = E("well-sex", "Sexual health & wellness education",
-             "Age-appropriate, clinical, NON-explicit sexual-health education for teens and young adults.",
+             "Age-appropriate, clinical, NON-explicit sexual-health education for teens and adults.",
              ["consent explained simply", "puberty body changes: myths and facts", "safe relationships and boundaries",
-              "contraception basics", "STI prevention basics", "myths vs facts in sex education",
-              "online safety and sexting risks", "peer pressure and saying no", "healthy vs unhealthy relationships",
-              "where to get trusted sexual-health help in India", "hygiene basics", "how to talk to parents or doctors"],
-             health=True, sensitive=True)
+              "contraception basics", "STI prevention basics", "myths vs facts in sex education", "online safety and sexting risks",
+              "peer pressure and saying no", "healthy vs unhealthy relationships", "where to get trusted sexual-health help in India",
+              "hygiene basics", "how to talk to parents or doctors"], health=True, sensitive=True)
 
-# ---------- the daily plan: 9 categories x 1 post + 1 extra at night = 10 posts ----------
-# 'time' is IST publish time. Mode rotates daily so topics stay fresh.
+
+def S(id, cat, time, modes, fallback, core=False, **extra):
+    d = {"id": id, "cat": cat, "time": time, "modes": modes, "fallback": fallback, "core": core}
+    d.update(extra)
+    return d
+
+
+# ======================= the daily plan: 20 posts, IST publish times =======================
+# Each slot rotates through its modes day by day, so every topic appears several times a week.
 SLOTS = [
-    {"id": "trending", "cat": "trending", "time": "07:30", "modes": [TRENDS], "fallback": FB_TREND},
-    {"id": "buzz", "cat": "buzz", "time": "09:00", "fallback": BUZZ_FUN, "modes": [
-        N("buzz-tamil-cinema", "தமிழ் சினிமா பரபரப்பு", "தமிழ் சினிமா", "ta"),
-        N("buzz-ott", "OTT & புதிய ரிலீஸ்", "OTT release this week Tamil OR Netflix India"),
-        N("buzz-kisu", "கிசுகிசு - celebrity buzz", "celebrity viral news India entertainment",
+    S("trend-1", "trending", "07:00", [TRENDS], FB_TREND, core=True),
+    S("buzz-movies", "buzz", "07:50", [
+        N("buzz-movies-ta", "இந்த வாரம் தமிழ் படங்கள்", "தமிழ் படங்கள் இந்த வாரம் ரிலீஸ் OR திரையரங்கு OR OTT", "ta", when="7d",
+          brief="This-week Tamil movie / OTT release roundup. Use only titles, dates and platforms present in the sources."),
+        N("buzz-movies-en", "Tamil movies this week", "Tamil movie release this week theatre OR OTT", "en", when="7d",
+          brief="This-week Tamil movie / OTT release roundup. Use only titles, dates and platforms present in the sources."),
+        N("buzz-kisu", "கிசுகிசு - celebrity buzz", "celebrity viral news India entertainment", "en", when="3d",
           brief="Light, playful 'kisukisu' column. Only publicly reported industry news; label anything unconfirmed as a rumour; "
                 "never about private life, family, health or minors; no accusations."),
-        BUZZ_FUN]},
-    {"id": "tech-drop", "cat": "tech-drop", "time": "10:30", "fallback": FB_TECH, "modes": [
-        N("tech-phone", "புதிய ஸ்மார்ட்போன் & gadgets", "smartphone launch India"),
-        N("tech-ai-ta", "AI செய்திகள் (தமிழில்)", "செயற்கை நுண்ணறிவு", "ta"),
-        N("tech-gadget2", "Laptop, wearables, gaming gadgets", "laptop OR smartwatch OR earbuds launch India"),
-        N("tech-ai-tools", "மாணவர்களுக்கான AI tools", "ChatGPT OR Gemini OR Claude new feature")]},
-    {"id": "play", "cat": "play", "time": "12:00", "fallback": PLAY_FUN, "modes": [
-        N("play-cricket", "கிரிக்கெட்", "India cricket"),
-        N("play-esports", "Esports & gaming", "esports OR BGMI OR Free Fire India"),
-        N("play-world", "Football, Olympics & more", "football OR Olympics OR tennis OR kabaddi"),
-        PLAY_FUN]},
-    {"id": "campus", "cat": "campus", "time": "13:30", "fallback": CAMPUS_STUDY, "modes": [
-        CAMPUS_REL, CAMPUS_STUDY, CAMPUS_CAREER,
-        N("campus-news", "தேர்வு, ரிசல்ட், ஸ்காலர்ஷிப்", "scholarship OR NEET OR JEE OR TNPSC OR Anna University students")]},
-    {"id": "money-talks", "cat": "money-talks", "time": "15:00", "fallback": MONEY_STUDENT, "modes": [
-        MONEY_STUDENT,
-        N("money-scam", "Scam alert & digital safety", "UPI fraud OR cyber scam OR phishing India"),
-        N("money-news", "பண செய்திகள் - எளிமையாக", "RBI OR UPI OR gold price OR petrol price India"),
-        MONEY_SIDE]},
-    {"id": "whats-next", "cat": "whats-next", "time": "16:30", "fallback": NEXT_AMAZING, "modes": [
-        N("next-space", "Space & science", "ISRO OR NASA OR space discovery"),
+        BUZZ_FUN], BUZZ_FUN, core=True),
+    S("tech-network", "tech-drop", "08:40", [
+        N("net-recharge", "Recharge plans & offers", "Jio OR Airtel OR Vi OR BSNL recharge plan offer", "en", when="3d",
+          brief="Explain plans in simple Tamil: price, validity, data, who it suits. Use only figures present in the sources."),
+        N("net-recharge-ta", "ரீசார்ஜ் பிளான் அப்டேட்", "ரீசார்ஜ் பிளான் OR ஜியோ OR ஏர்டெல் OR BSNL", "ta", when="3d"),
+        NETWORK_TIPS], NETWORK_TIPS),
+    S("campus-jobs", "campus", "09:30", [
+        N("job-tn", "தமிழ்நாடு வேலைவாய்ப்பு", "Tamil Nadu government job notification OR TNPSC OR TNUSRB OR TN jobs vacancy", "en", when="7d",
+          brief="Job news. Give post name, vacancies, eligibility and last date ONLY if present in the sources, and tell readers to verify on the official website."),
+        N("job-tn-ta", "வேலைவாய்ப்பு அறிவிப்பு", "வேலைவாய்ப்பு அறிவிப்பு தமிழ்நாடு", "ta", when="7d",
+          brief="Job news. Give post name, vacancies, eligibility and last date ONLY if present in the sources, and tell readers to verify on the official website."),
+        JOB_APPLY,
+        N("campus-news", "தேர்வு, ரிசல்ட், ஸ்காலர்ஷிப்", "exam result OR TNPSC OR NEET OR JEE OR scholarship India", "en", when="5d"),
+        CAMPUS_STUDY, CAMPUS_REL], JOB_APPLY, core=True),
+    S("cooking", "spotlight", "10:20", [
+        COOK_TAMIL,
+        N("food-news", "Food trends & viral recipes", "viral recipe OR food trend OR street food India", "en", when="5d")], COOK_TAMIL),
+    S("money-bank", "money-talks", "11:10", [
+        N("bank-news", "Bank & loan updates", "bank loan interest rate OR home loan OR personal loan OR RBI", "en", when="3d",
+          brief="Explain simply. Never advise readers to borrow, invest or buy anything."),
+        LOAN_GUIDE, MONEY_HOME], LOAN_GUIDE, core=True),
+    S("mobile-tricks", "decoded", "12:00", [DEC_MOBILE, DEC_HOWIT], DEC_HOWIT, core=True),
+    S("next-invent", "whats-next", "12:50", [
+        N("next-invent", "புதிய கண்டுபிடிப்பு", "new invention OR scientists discover OR breakthrough", "world", when="3d"),
+        N("next-space", "Space & science", "ISRO OR NASA OR space discovery", "en", when="3d"),
         NEXT_AMAZING,
-        N("next-future", "Future tech: EV, robots, AI", "robot OR electric vehicle OR future technology"),
-        N("next-world-fun", "உலகின் வினோத செய்திகள்", "weird news OR bizarre OR unbelievable OR world record OR amazing discovery", "world",
-          brief="Fun, harmless, amazing world-level stories only. Skip anything that could be a hoax or satire unless several outlets cover it.")]},
-    {"id": "decoded", "cat": "decoded", "time": "18:00", "fallback": DEC_HOWIT, "modes": [
-        DEC_MOBILE, DEC_HEALTH, DEC_HOWIT, DEC_MENTAL]},
-    {"id": "spotlight", "cat": "spotlight", "time": "19:30", "fallback": SPOT_FASHION, "modes": [
-        N("spot-india-weird", "இந்தியாவின் விசித்திர நிகழ்வுகள்", "weird OR bizarre OR unusual incident India viral"),
-        N("spot-fashion-news", "உலக fashion & style news", "fashion week OR sneaker release OR viral outfit OR streetwear trend", "world",
-          brief="Fashion news from around the world. Talk about looks, trends, collections and drops - never about private lives or bodies of real people."),
-        N("spot-design-news", "உலக design & creativity news", "design award OR logo redesign OR product design OR architecture OR viral poster", "world"),
-        SPOT_COOK, SPOT_FASHION, SPOT_DESIGN]},
-    # extra post at night. Set ENABLE_WELLNESS=false to switch it off (recommended until AdSense is approved)
-    {"id": "wellness", "cat": "decoded", "time": "23:00", "fallback": WELL_SEX, "modes": [WELL_SEX],
-     "optional_env": "ENABLE_WELLNESS"},
+        N("next-future", "Future tech: EV, robots, AI", "robot OR electric vehicle OR future technology", "en", when="3d")], NEXT_AMAZING, core=True),
+    S("buzz-tv", "buzz", "13:40", [
+        N("tv-serial", "புதிய சீரியல் & சின்னத்திரை", "புதிய சீரியல் OR சின்னத்திரை OR தொலைக்காட்சி", "ta", when="7d",
+          brief="Tamil TV news (new serials, shows, channels). Use only names and dates present in the sources."),
+        N("tv-trp", "TRP: இந்த வாரம் முதலிடம்", "Tamil serial TRP rating this week", "en", when="7d",
+          brief="Weekly TRP/BARC ranking story. Use ONLY the ranks, channel and serial names present in the sources; never invent numbers."),
+        N("tv-channel", "புதிய தமிழ் சேனல் / நிகழ்ச்சி", "new Tamil TV channel launch OR new Tamil serial launch OR new Tamil reality show", "en", when="14d",
+          brief="Tamil TV news (new serials, shows, channels). Use only names and dates present in the sources."),
+        TV_FUN], TV_FUN),
+    S("play-sports", "play", "14:30", [
+        N("play-cricket", "கிரிக்கெட்", "India cricket", "en", when="2d"),
+        N("play-esports", "Esports & gaming", "esports OR BGMI OR Free Fire India", "en", when="3d"),
+        N("play-world", "Football, Olympics & more", "football OR Olympics OR tennis OR kabaddi", "en", when="3d"),
+        PLAY_FUN], PLAY_FUN, core=True),
+    S("fashion", "spotlight", "15:20", [
+        N("fashion-news", "உலக fashion & style news", "fashion week OR saree OR ethnic wear OR streetwear OR viral outfit", "world", when="7d",
+          brief="Fashion news from around the world for women and men. Talk about looks, trends, collections and drops - never about private lives or bodies of real people."),
+        FASHION_WOMEN, STYLE_MEN,
+        N("design-news", "உலக design & creativity news", "design award OR logo redesign OR product design OR architecture OR viral poster", "world", when="7d"),
+        SPOT_DESIGN], FASHION_WOMEN, core=True),
+    S("tech-phones", "tech-drop", "16:10", [
+        N("tech-phone", "புதிய ஸ்மார்ட்போன் & gadgets", "smartphone launch India", "en", when="3d"),
+        N("tech-ai-ta", "AI செய்திகள் (தமிழில்)", "செயற்கை நுண்ணறிவு", "ta", when="3d"),
+        N("tech-gadget2", "Laptop, wearables, home gadgets", "laptop OR smartwatch OR earbuds OR smart TV launch India", "en", when="4d"),
+        N("tech-ai-tools", "Daily-life AI tools", "ChatGPT OR Gemini OR Claude new feature", "en", when="3d")], FB_TECH, core=True),
+    S("govt-services", "money-talks", "17:00", [
+        N("govt-update", "ஆதார், PAN, லைசென்ஸ் அப்டேட்", "Aadhaar update OR PAN card OR driving licence new rule OR ration card", "en", when="7d",
+          brief="Government-service news. Tell readers to confirm on the official website; never invent dates or fees."),
+        N("govt-update-ta", "அரசு சேவை புதிய அறிவிப்பு", "ஆதார் OR பான் OR ஓட்டுநர் உரிமம் OR ரேஷன் கார்டு புதிய அறிவிப்பு", "ta", when="7d",
+          brief="Government-service news. Tell readers to confirm on the official website; never invent dates or fees."),
+        N("money-scam", "Scam alert & digital safety", "UPI fraud OR cyber scam OR phishing India", "en", when="3d"),
+        GOV_SERVICES], GOV_SERVICES),
+    S("trend-2", "trending", "17:50", [TRENDS], FB_TREND),
+    S("health-women", "decoded", "18:40", [WOMEN_WELLNESS, DEC_HEALTH, DEC_MENTAL], WOMEN_WELLNESS),
+    S("home-gadgets", "spotlight", "19:30", [
+        HOME_LIFE, ACCESSORIES,
+        N("home-news", "புதிய home appliance / gadget", "kitchen appliance OR home gadget launch India", "en", when="7d")], HOME_LIFE),
+    S("game-tricks", "play", "20:20", [
+        GAME_TRICKS,
+        N("game-news", "Gaming updates", "Free Fire OR BGMI OR Minecraft OR gaming update India", "en", when="5d")], GAME_TRICKS),
+    S("bike-car", "tech-drop", "21:10", [
+        N("veh-launch", "புதிய பைக் / கார் வருகை", "new bike launch India OR new car launch India", "en", when="7d",
+          brief="Vehicle launch news. Use only prices, specs and dates present in the sources; say 'ex-showroom' only if the source does."),
+        N("veh-review", "Bike & car review", "bike review OR car review India", "en", when="7d"),
+        VEHICLE_TIPS], VEHICLE_TIPS),
+    S("world-weird", "whats-next", "22:00", [
+        N("next-weird", "உலகின் வினோத செய்திகள்", "weird news OR bizarre OR unbelievable OR world record", "world", when="3d",
+          brief="Fun, harmless, amazing world-level stories only. Skip anything that could be a hoax or satire unless several outlets cover it."),
+        N("india-weird", "இந்தியாவின் விசித்திர நிகழ்வுகள்", "weird OR bizarre OR unusual incident India viral", "en", when="3d",
+          brief="Fun, harmless, unusual stories only. Skip anything that could be a hoax or satire unless several outlets cover it."),
+        NEXT_AMAZING], NEXT_AMAZING),
+    # night extra. Set ENABLE_WELLNESS=false to switch it off (recommended until AdSense is approved)
+    S("wellness", "decoded", "23:00", [WELL_SEX], WELL_SEX, core=True, optional_env="ENABLE_WELLNESS"),
 ]
+
+
+# ---- posting window: the day's posts are spread evenly between these IST times (override with GitHub variables) ----
+START_TIME = os.environ.get("START_TIME") or "01:00"
+END_TIME = os.environ.get("END_TIME") or "23:30"
+# Order of the slots through the day (night = evergreen / lighter topics, morning = trending, jobs, recharge...)
+ORDER = ["world-weird", "next-invent", "game-tricks", "home-gadgets", "tech-network", "trend-1", "campus-jobs",
+         "buzz-tv", "tech-phones", "cooking", "health-women", "buzz-movies", "govt-services", "money-bank",
+         "play-sports", "bike-car", "fashion", "mobile-tricks", "trend-2", "wellness"]
+# Posts on these modes get a "confirm on the official website" note (jobs, loans, government services)
+OFFICIAL_MODES = {JOB_APPLY["id"], LOAN_GUIDE["id"], GOV_SERVICES["id"], "job-tn", "job-tn-ta", "bank-news",
+                  "govt-update", "govt-update-ta"}
