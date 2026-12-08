@@ -244,6 +244,13 @@
    "id": 404,
    "status": "future",
    "when": "2026-12-08T02:00:00"
+  },
+  "2026-12-08:whats-next": {
+   "title": "Roman Space Telescope: நாசாவின் புதிய சாதனை படங்கள்!",
+   "url": "https://nexttamil.in/?p=424",
+   "id": 424,
+   "status": "future",
+   "when": "2026-12-08T11:00:00"
   }
  },
  "seen": [
@@ -281,7 +288,8 @@
   "ac9c1c14dd1fb4fc",
   "1254dc07174e77f1",
   "27bcc5d5cee0d64d",
-  "783b6560010f43d1"
+  "783b6560010f43d1",
+  "7020cf66dd4648b8"
  ],
  "titles": [
   "Aston Villa vs Crystal Palace match update",
@@ -318,7 +326,8 @@
   "High paying skills: காலேஜ் படிக்கும்போதே கத்துக்க டாப் 5!",
   "ஃப்ரீலான்சிங் தொடங்குவது எப்படி? ஸ்டூடண்ட்ஸ்க்கான ஈஸி கைடு!",
   "தினமும் எவ்வளவு தண்ணீர் குடிக்க வேண்டும்? 8 கிளாஸ் உண்மையா?",
-  "Budget fashion hacks: கம்மியான செலவில் காலேஜ் கெத்து லுக்!"
+  "Budget fashion hacks: கம்மியான செலவில் காலேஜ் கெத்து லுக்!",
+  "Roman Space Telescope: நாசாவின் புதிய சாதனை படங்கள்!"
  ],
  "seeds": {
   "money-student": [
