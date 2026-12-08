@@ -2,7 +2,7 @@ name: Next Tamil daily posts
 
 on:
   schedule:
-    - cron: "30 23 * * *"        # 05:00 IST every day - creates & schedules the day's 10 posts
+    - cron: "30 17 * * *"        # 23:00 IST every night - creates & schedules TOMORROW's 20 posts
   workflow_dispatch:
     inputs:
       mode:
@@ -29,7 +29,7 @@ concurrency:
 jobs:
   post:
     runs-on: ubuntu-latest
-    timeout-minutes: 50
+    timeout-minutes: 85
     steps:
       - uses: actions/checkout@v4
 
@@ -56,6 +56,10 @@ jobs:
           GEMINI_MODELS: ${{ vars.GEMINI_MODELS }}
           ENABLE_WELLNESS: ${{ vars.ENABLE_WELLNESS }}
           POST_MODE: ${{ vars.POST_MODE }}
+          START_TIME: ${{ vars.START_TIME }}
+          END_TIME: ${{ vars.END_TIME }}
+          DAILY_LIMIT: ${{ vars.DAILY_LIMIT }}
+          RUN_BUDGET_MIN: ${{ vars.RUN_BUDGET_MIN }}
           MODE: ${{ github.event.inputs.mode || 'live' }}
           ONLY: ${{ github.event.inputs.only }}
           FORCE: ${{ github.event.inputs.force }}
