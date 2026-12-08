@@ -1,151 +1,150 @@
-"""One-time creation of the trust pages Google News / AdSense look for. Existing pages are never touched."""
-from . import config
-
+"""One-time creation of the trust pages Google News / AdSense look for (English). Existing pages are never touched."""
 EMAIL = "nexttamiltn@gmail.com"
 SOC = ('<ul><li>Instagram: <a href="https://www.instagram.com/nexttamil_" target="_blank" rel="noopener">@nexttamil_</a></li>'
        '<li>Threads: <a href="https://www.threads.com/@nexttamil_" target="_blank" rel="noopener">@nexttamil_</a></li>'
        '<li>YouTube: <a href="https://www.youtube.com/@Nexttamill" target="_blank" rel="noopener">Next Tamil</a></li>'
        '<li>Facebook: <a href="https://facebook.com/nexttamil" target="_blank" rel="noopener">facebook.com/nexttamil</a></li></ul>')
+M = '<a href="mailto:%s">%s</a>' % (EMAIL, EMAIL)
 
-ABOUT = """<p><strong>Next Tamil</strong> என்பது இளைஞர்களை மையமாகக் கொண்ட தமிழ் டிஜிட்டல் செய்தித் தளம். 15 முதல் 50 வயது வரை - மாணவர்கள், வேலைக்குச் செல்வோர், இல்லத்தரசிகள், ஆண்கள், பெண்கள் என எல்லோரும் மொபைலில் இரண்டு நிமிடத்தில் படிக்கும் வகையில், எளிய, கலகலப்பான தமிழில் செய்திகளைத் தருகிறோம்.</p>
-<h2>எங்கள் நோக்கம்</h2>
-<p>செய்தி என்றாலே போர் அடிக்கும் என்ற எண்ணத்தை மாற்றுவது. எல்லோருக்கும் தேவையான, அதிகம் தேடப்படும் தகவல்களை எளிமையாகவும் நம்பகமாகவும் கொண்டு சேர்ப்பதே எங்கள் இலக்கு.</p>
-<h2>நாங்கள் என்ன வெளியிடுகிறோம்</h2>
+ABOUT = """<p><strong>Next Tamil</strong> is a youth-focused Tamil digital news site. Whether you are 15 or 50 - a student, a working professional, a homemaker or a gamer - we bring you what is trending, useful and fun, in simple, lively Tamil that you can read on your phone in two minutes.</p>
+<h2>Our mission</h2>
+<p>To make news feel fresh instead of boring. We cover what people actually search for and talk about, and we explain it simply, clearly and responsibly.</p>
+<h2>What we cover</h2>
 <ul>
-<li>🔥 <strong>Trending</strong> – இன்று இந்தியாவில் அதிகம் தேடப்படும் விஷயங்கள்</li>
-<li>🎬 <strong>Buzz</strong> – சினிமா, டிவி சீரியல், OTT, பொழுதுபோக்கு</li>
-<li>🤖 <strong>Tech Drop</strong> – புதிய போன்கள், ரீசார்ஜ் ஆஃபர்கள், பைக் & கார், கேஜெட்ஸ், AI செய்திகள்</li>
-<li>🏏 <strong>Play</strong> – கிரிக்கெட், விளையாட்டு, கேம் டிரிக்ஸ்</li>
-<li>🎓 <strong>Campus</strong> – படிப்பு, தேர்வு, வேலைவாய்ப்பு, உறவுகள்</li>
-<li>💰 <strong>Money Talks</strong> – கடன், ஆதார் / PAN அப்டேட்ஸ், பண நிர்வாகம், ஆன்லைன் மோசடி எச்சரிக்கை</li>
-<li>🚀 <strong>What's Next</strong> – கண்டுபிடிப்புகள், அறிவியல், உலகின் வினோத செய்திகள்</li>
-<li>🧠 <strong>Decoded</strong> – மொபைல் டிப்ஸ், ஆரோக்கியம், பெண்கள் நலம், விளக்கங்கள்</li>
-<li>✨ <strong>Spotlight</strong> – ஃபேஷன், ஸ்டைல், சமையல், வீட்டுப் பொருட்கள், டிசைன்</li>
+<li>🔥 <strong>Trending</strong> - what India is searching for today</li>
+<li>🎬 <strong>Buzz</strong> - cinema, TV serials, OTT and entertainment</li>
+<li>🤖 <strong>Tech Drop</strong> - new phones, recharge offers, bikes and cars, gadgets and AI news</li>
+<li>🏏 <strong>Play</strong> - cricket, sports and game tricks</li>
+<li>🎓 <strong>Campus</strong> - studies, exams, job openings and relationships</li>
+<li>💰 <strong>Money Talks</strong> - loans, Aadhaar and PAN updates, money management and scam alerts</li>
+<li>🚀 <strong>What's Next</strong> - inventions, science and unusual stories from around the world</li>
+<li>🧠 <strong>Decoded</strong> - mobile tips, health, women's wellness and simple explainers</li>
+<li>✨ <strong>Spotlight</strong> - fashion, style, cooking, home essentials and design</li>
 </ul>
-<h2>எங்கள் தரநிலைகள்</h2>
-<p>எங்கள் செய்தி தயாரிப்பு முறை, திருத்தக் கொள்கை ஆகியவற்றை <a href="/editorial-policy/">Editorial Policy</a> மற்றும் <a href="/corrections-policy/">Corrections Policy</a> பக்கங்களில் விரிவாகக் காணலாம்.</p>
-<h2>தொடர்புக்கு</h2>
-<p>கருத்துகள், திருத்தங்கள், விளம்பரம் தொடர்பாக: <a href="mailto:%(e)s">%(e)s</a>. மேலும் விவரங்களுக்கு <a href="/contact-us/">Contact Us</a> பக்கத்தைப் பாருங்கள்.</p>""" % {"e": EMAIL}
+<h2>Our standards</h2>
+<p>Read how we choose and publish stories in our <a href="/editorial-policy/">Editorial Policy</a>, and how we fix mistakes in our <a href="/corrections-policy/">Corrections Policy</a>.</p>
+<h2>Contact us</h2>
+<p>For feedback, corrections or advertising, write to """ + M + """ or visit our <a href="/contact-us/">Contact Us</a> page.</p>"""
 
-CONTACT = """<p>உங்கள் கருத்துகள், கேள்விகள், செய்தித் தகவல்கள், திருத்தங்கள் எல்லாவற்றையும் கேட்க நாங்கள் தயார். கீழே உள்ள வழிகளில் எங்களைத் தொடர்பு கொள்ளலாம்.</p>
-<h2>📧 மின்னஞ்சல்</h2>
-<p><a href="mailto:%(e)s">%(e)s</a></p>
-<p>பொதுவாக 2 முதல் 3 வேலை நாட்களுக்குள் பதில் அளிக்க முயற்சிக்கிறோம்.</p>
-<h2>எதற்கு எழுதலாம்?</h2>
+CONTACT = """<p>We would love to hear from you - feedback, questions, story tips and corrections are all welcome.</p>
+<h2>📧 Email</h2>
+<p>""" + M + """</p>
+<p>We usually reply within 2 to 3 working days.</p>
+<h2>What can you write to us about?</h2>
 <ul>
-<li><strong>செய்தியில் தவறு / திருத்தம்:</strong> செய்தியின் இணைப்பு (link), எது தவறு, சரியான தகவல் என்ன என்பதை எழுதி அனுப்புங்கள். (<a href="/corrections-policy/">Corrections Policy</a>)</li>
-<li><strong>செய்தி / தகவல் பகிர:</strong> உங்களிடம் உள்ள பொது நலன் சார்ந்த தகவல்களை அனுப்பலாம்.</li>
-<li><strong>விளம்பரம் / Collaboration:</strong> <a href="/advertise-with-us/">Advertise With Us</a> பக்கத்தைப் பாருங்கள்.</li>
-<li><strong>தனியுரிமை தொடர்பான கோரிக்கை:</strong> <a href="/privacy-policy/">Privacy Policy</a> பக்கத்தைப் பாருங்கள்.</li>
+<li><strong>A mistake in a story:</strong> send the link, tell us what is wrong and what the correct information is. See our <a href="/corrections-policy/">Corrections Policy</a>.</li>
+<li><strong>A story tip:</strong> share information of public interest.</li>
+<li><strong>Advertising and collaborations:</strong> see <a href="/advertise-with-us/">Advertise With Us</a>.</li>
+<li><strong>Privacy requests:</strong> see our <a href="/privacy-policy/">Privacy Policy</a>.</li>
 </ul>
-<h2>📲 சமூக வலைதளங்கள்</h2>
-%(s)s
-<h2>இடம்</h2>
-<p>Next Tamil – தமிழ்நாடு, இந்தியா.</p>""" % {"e": EMAIL, "s": SOC}
+<h2>📲 Social media</h2>
+""" + SOC + """
+<h2>Location</h2>
+<p>Next Tamil - Tamil Nadu, India.</p>"""
 
-EDITORIAL = """<p>Next Tamil-ல் வெளியாகும் ஒவ்வொரு கட்டுரைக்கும் பின்னால் உள்ள எங்கள் கொள்கைகள் இவை. இளைஞர்களுக்குத் துல்லியமான, பாதுகாப்பான, எளிய தகவல்களைத் தருவதே எங்கள் நோக்கம்.</p>
-<h2>1. துல்லியம்</h2>
+EDITORIAL = """<p>These are the principles behind every article published on Next Tamil. Our goal is to give readers accurate, safe and easy-to-understand information.</p>
+<h2>1. Accuracy</h2>
 <ul>
-<li>பொதுவில் கிடைக்கும் செய்தி அறிக்கைகள், அதிகாரப்பூர்வ அறிவிப்புகள், நன்கு நிறுவப்பட்ட பொது அறிவு ஆகியவற்றை அடிப்படையாகக் கொள்கிறோம்.</li>
-<li>உறுதிப்படுத்தப்படாத தகவல்களை "தகவல்களின்படி" என்று குறிப்பிடுகிறோம்; அவற்றை உறுதியான உண்மையாக வெளியிடுவதில்லை.</li>
-<li>பெயர்கள், எண்கள், மேற்கோள்கள், தேதிகள் போன்றவற்றை ஊகத்தில் எழுதுவதில்லை.</li>
+<li>We base our stories on publicly available news reports, official announcements and well-established general knowledge.</li>
+<li>Unconfirmed information is clearly described as "reported" or "claimed" and is never presented as fact.</li>
+<li>We do not guess names, numbers, quotes or dates.</li>
 </ul>
-<h2>2. சொந்த வார்த்தைகளில் எழுதுதல்</h2>
-<p>மற்ற ஊடகங்களின் கட்டுரைகளை நகலெடுப்பதில்லை. தகவல்களை எங்கள் சொந்த நடையில், இளைஞர்களுக்குப் புரியும் தமிழில் எழுதுகிறோம்.</p>
-<h2>3. தொழில்நுட்ப உதவி (AI)</h2>
-<p>கட்டுரைகளைத் தயாரிக்கவும் தலைப்புகளைக் கண்டறியவும் AI கருவிகளைப் பயன்படுத்துகிறோம். வெளியிடப்படும் உள்ளடக்கத்துக்கு Next Tamil பொறுப்பேற்கிறது.</p>
-<h2>4. எதைத் தவிர்க்கிறோம்</h2>
+<h2>2. Original writing</h2>
+<p>We do not copy articles from other publishers. Every story is written in our own words and our own style.</p>
+<h2>3. Use of technology (AI)</h2>
+<p>We use AI tools to help find topics and prepare drafts. Next Tamil is responsible for everything that is published on this site.</p>
+<h2>4. What we avoid</h2>
 <ul>
-<li>மரணம், விபத்து, வன்முறை, பாலியல் குற்றம் போன்ற துயரச் செய்திகள்</li>
-<li>கட்சி அரசியல் சார்பு, மதம் / சாதி தொடர்பான சர்ச்சைகள், வெறுப்புப் பேச்சு</li>
-<li>தனிநபர்களின் அந்தரங்க வாழ்க்கை, சிறார்கள் பற்றிய தகவல்கள்</li>
-<li>சூதாட்டம், ஆபாசம், ஆபத்தான சவால்கள்</li>
+<li>Stories about deaths, accidents, violence and sexual crimes</li>
+<li>Partisan politics, religious or caste controversies and hate speech</li>
+<li>Private lives of individuals and any content involving minors</li>
+<li>Gambling, adult content and dangerous challenges</li>
 </ul>
-<h2>5. கிசுகிசு மற்றும் பொழுதுபோக்கு</h2>
-<p>பொது வெளியில் வந்த தகவல்களை மட்டுமே, ஜாலியான பாணியில் தருகிறோம். உறுதிப்படுத்தப்படாதவை வதந்தி என்றே குறிப்பிடப்படும்.</p>
-<h2>6. உடல்நலம், பணம் தொடர்பான கட்டுரைகள்</h2>
-<p>இவை பொது விழிப்புணர்வுக்காக மட்டுமே. மருத்துவ ஆலோசனை, முதலீட்டு ஆலோசனை ஆகியவற்றுக்கு மாற்று அல்ல. தனிப்பட்ட பிரச்சனைகளுக்கு மருத்துவர் அல்லது தகுதியான நிபுணரை அணுகுங்கள்.</p>
-<h2>7. விளம்பரம்</h2>
-<p>விளம்பரங்களும் ஸ்பான்சர் உள்ளடக்கமும் செய்திகளிலிருந்து தெளிவாகப் பிரித்துக் காட்டப்படும். விவரங்களுக்கு <a href="/advertise-with-us/">Advertise With Us</a>.</p>
-<h2>8. திருத்தங்கள்</h2>
-<p>தவறு தெரிந்தால் உடனே சரிசெய்கிறோம். முறை: <a href="/corrections-policy/">Corrections Policy</a>.</p>
-<h2>தொடர்பு</h2>
-<p><a href="mailto:%(e)s">%(e)s</a></p>""" % {"e": EMAIL}
+<h2>5. Entertainment and gossip</h2>
+<p>We only use information that is already in the public domain, in a light-hearted tone. Anything unconfirmed is labelled as a rumour.</p>
+<h2>6. Health, money, jobs and official services</h2>
+<p>These articles are for general awareness only and are not medical, financial or legal advice. Rules, dates and fees can change, so please confirm details on the official website or office before acting. Never pay advance money to anyone in the name of jobs, loans or documents.</p>
+<h2>7. Advertising</h2>
+<p>Advertisements and sponsored content are clearly separated from news. See <a href="/advertise-with-us/">Advertise With Us</a>.</p>
+<h2>8. Corrections</h2>
+<p>If we get something wrong, we fix it. See our <a href="/corrections-policy/">Corrections Policy</a>.</p>
+<h2>Contact</h2>
+<p>""" + M + """</p>"""
 
-CORRECTIONS = """<p>தவறுகள் நடக்கலாம். ஆனால் அவற்றை விரைவாகவும் வெளிப்படையாகவும் சரிசெய்வது எங்கள் பொறுப்பு.</p>
-<h2>தவறைத் தெரிவிக்க</h2>
-<p>கீழ்க்கண்ட தகவல்களுடன் <a href="mailto:%(e)s">%(e)s</a> முகவரிக்கு எழுதுங்கள்:</p>
+CORRECTIONS = """<p>Mistakes can happen. Fixing them quickly and openly is our responsibility.</p>
+<h2>How to report an error</h2>
+<p>Email """ + M + """ with:</p>
 <ul>
-<li>செய்தியின் இணைப்பு (link) அல்லது தலைப்பு</li>
-<li>எந்தப் பகுதி தவறு என்பது</li>
-<li>சரியான தகவல் மற்றும் அதற்கான ஆதாரம் (இருந்தால்)</li>
+<li>The link or headline of the story</li>
+<li>Which part is wrong</li>
+<li>The correct information and a source, if you have one</li>
 </ul>
-<h2>நாங்கள் செய்வது</h2>
+<h2>What we do</h2>
 <ul>
-<li>பொதுவாக 2 வேலை நாட்களுக்குள் உங்கள் கோரிக்கையைப் பரிசீலிக்க முயற்சிக்கிறோம்.</li>
-<li>தவறு உறுதியானால் கட்டுரையைத் திருத்துகிறோம்; பெரிய மாற்றம் என்றால் கட்டுரையில் "திருத்தம்:" என்ற குறிப்பைச் சேர்க்கிறோம்.</li>
-<li>தவறான தகவல் தீங்கு விளைவிக்கக்கூடியதாக இருந்தால் கட்டுரையை நீக்கவும் செய்வோம்.</li>
+<li>We try to review every request within 2 working days.</li>
+<li>If the error is confirmed, we correct the article and, for significant changes, add a "Correction:" note.</li>
+<li>If wrong information could cause harm, we may remove the article.</li>
 </ul>
-<h2>தனிநபர் தொடர்பான கோரிக்கைகள்</h2>
-<p>உங்களைப் பற்றிய தவறான அல்லது தனிப்பட்ட தகவல் இருந்தால் அதே மின்னஞ்சலில் தெரிவியுங்கள்; முன்னுரிமையுடன் பரிசீலிப்போம்.</p>""" % {"e": EMAIL}
+<h2>Requests about individuals</h2>
+<p>If an article contains wrong or private information about you, tell us at the same address and we will treat it as a priority.</p>"""
 
-ADVERTISE = """<p>Next Tamil-ன் இளம் வாசகர்களை (15 முதல் 50 வயது வரை - மாணவர்கள், பணிபுரிவோர், இல்லத்தரசிகள், ஆண்கள், பெண்கள்) சென்றடைய விரும்புகிறீர்களா? எங்களுடன் இணையுங்கள்.</p>
-<h2>வாய்ப்புகள்</h2>
+ADVERTISE = """<p>Want to reach Next Tamil's readers - young and young-at-heart Tamil audiences aged 15 to 50, including students, working professionals and homemakers? Let's work together.</p>
+<h2>Opportunities</h2>
 <ul>
-<li><strong>Display விளம்பரங்கள்</strong> – இணையதளத்தில் பேனர் விளம்பரங்கள்</li>
-<li><strong>Sponsored கட்டுரைகள்</strong> – "Sponsored / விளம்பரம்" என்று தெளிவாகக் குறிக்கப்படும்</li>
-<li><strong>சமூக வலைதளப் பிரச்சாரங்கள்</strong> – Instagram, Threads, YouTube, Facebook</li>
+<li><strong>Display advertising</strong> - banner ads on the website</li>
+<li><strong>Sponsored articles</strong> - clearly labelled "Sponsored"</li>
+<li><strong>Social media campaigns</strong> - Instagram, Threads, YouTube and Facebook</li>
 </ul>
-<h2>எங்கள் விதிகள்</h2>
+<h2>Our rules</h2>
 <ul>
-<li>ஸ்பான்சர் உள்ளடக்கம் எப்போதும் செய்திகளிலிருந்து தெளிவாகப் பிரிக்கப்படும்.</li>
-<li>விளம்பரதாரர்கள் எங்கள் செய்தி உள்ளடக்கத்தைத் தீர்மானிக்க முடியாது.</li>
-<li>சூதாட்டம், ஆபாசம், தவறான உடல்நல / பண வாக்குறுதிகள், ஏமாற்று விளம்பரங்களை ஏற்க மாட்டோம்.</li>
+<li>Sponsored content is always clearly separated from news.</li>
+<li>Advertisers cannot decide or change our editorial content.</li>
+<li>We do not accept ads for gambling, adult content, misleading health or money claims, or deceptive offers.</li>
 </ul>
-<h2>தொடர்புக்கு</h2>
-<p>உங்கள் நிறுவனம், இலக்கு, பட்ஜெட் ஆகியவற்றுடன் <a href="mailto:%(e)s">%(e)s</a> முகவரிக்கு எழுதுங்கள்.</p>
-%(s)s""" % {"e": EMAIL, "s": SOC}
+<h2>Get in touch</h2>
+<p>Write to """ + M + """ with your company, goal and budget.</p>
+""" + SOC
 
-TERMS = """<p>Next Tamil (nexttamil.in) இணையதளத்தைப் பயன்படுத்துவதன் மூலம் கீழ்க்கண்ட விதிமுறைகளை ஏற்றுக்கொள்கிறீர்கள்.</p>
-<h2>1. உள்ளடக்கத்தின் பயன்பாடு</h2>
-<p>இணையதளத்தில் உள்ள கட்டுரைகள், படங்கள், வடிவமைப்புகள் Next Tamil-க்கு உரியவை. தனிப்பட்ட, வணிகமற்ற பயன்பாட்டுக்குப் படிக்கலாம், இணைப்பைப் பகிரலாம். எங்கள் எழுத்துப்பூர்வ அனுமதியின்றி முழுமையாக நகலெடுத்து மறுவெளியீடு செய்யக்கூடாது.</p>
-<h2>2. தகவல்களின் துல்லியம்</h2>
-<p>தகவல்களைத் துல்லியமாகத் தர முயற்சிக்கிறோம். ஆனால் முழுமைக்கும் நேரடி உத்தரவாதம் அளிக்க இயலாது. உடல்நலம், பணம், சட்டம் தொடர்பான கட்டுரைகள் பொது விழிப்புணர்வுக்கு மட்டுமே; தகுதியான நிபுணரின் ஆலோசனைக்கு மாற்று அல்ல.</p>
-<h2>3. பயனர் நடத்தை</h2>
+TERMS = """<p>By using Next Tamil (nexttamil.in) you agree to the following terms.</p>
+<h2>1. Use of content</h2>
+<p>The articles, images and designs on this site belong to Next Tamil. You may read them and share links for personal, non-commercial use. You may not copy and republish our content in full without written permission.</p>
+<h2>2. Accuracy of information</h2>
+<p>We work hard to keep information accurate, but we cannot guarantee that it is complete or error-free. Articles on health, money, jobs and official services are for general awareness only and are not professional advice.</p>
+<h2>3. User conduct</h2>
 <ul>
-<li>சட்டவிரோதமான, அவதூறான, வெறுப்புப் பேச்சு உள்ள கருத்துகளை இடக்கூடாது.</li>
-<li>இணையதளத்தின் செயல்பாட்டுக்குத் தடை ஏற்படுத்தவோ, ஊடுருவ முயற்சிக்கவோ கூடாது.</li>
-<li>விதிகளை மீறும் கருத்துகளை நீக்கும் உரிமை எங்களுக்கு உண்டு.</li>
+<li>Do not post comments that are unlawful, defamatory or hateful.</li>
+<li>Do not attempt to disrupt or break into the website.</li>
+<li>We may remove comments that break these rules.</li>
 </ul>
-<h2>4. வெளி இணைப்புகள்</h2>
-<p>வேறு இணையதளங்களுக்கான இணைப்புகள் இருக்கலாம். அவற்றின் உள்ளடக்கத்துக்கு நாங்கள் பொறுப்பல்ல.</p>
-<h2>5. விளம்பரங்கள்</h2>
-<p>இணையதளத்தில் மூன்றாம் தரப்பு விளம்பரங்கள் இடம்பெறலாம். விளம்பரதாரர்களின் தயாரிப்பு / சேவைகளுக்கு Next Tamil பொறுப்பல்ல.</p>
-<h2>6. மாற்றங்கள்</h2>
-<p>இந்த விதிமுறைகளை எப்போது வேண்டுமானாலும் புதுப்பிக்கும் உரிமை எங்களுக்கு உண்டு. தொடர்ந்து பயன்படுத்துவது புதிய விதிமுறைகளை ஏற்பதாகும்.</p>
-<h2>7. சட்ட வரம்பு</h2>
-<p>இந்த விதிமுறைகள் இந்திய சட்டங்களுக்கு உட்பட்டவை.</p>
-<h2>தொடர்பு</h2>
-<p><a href="mailto:%(e)s">%(e)s</a></p>""" % {"e": EMAIL}
+<h2>4. External links</h2>
+<p>This site may link to other websites. We are not responsible for their content.</p>
+<h2>5. Advertisements</h2>
+<p>Third-party advertisements may appear on this site. Next Tamil is not responsible for the products or services advertised.</p>
+<h2>6. Changes</h2>
+<p>We may update these terms at any time. Continuing to use the site means you accept the updated terms.</p>
+<h2>7. Governing law</h2>
+<p>These terms are governed by the laws of India.</p>
+<h2>Contact</h2>
+<p>""" + M + """</p>"""
 
-PRIVACY = """<p>Next Tamil (nexttamil.in) உங்கள் தனியுரிமையை மதிக்கிறது. இந்தப் பக்கம் எந்தத் தகவல்களைச் சேகரிக்கிறோம், எப்படிப் பயன்படுத்துகிறோம் என்பதை விளக்குகிறது.</p>
-<h2>நாங்கள் சேகரிக்கும் தகவல்கள்</h2>
+PRIVACY = """<p>Next Tamil (nexttamil.in) respects your privacy. This page explains what information we collect and how we use it.</p>
+<h2>Information we collect</h2>
 <ul>
-<li>நீங்கள் தானாகத் தரும் தகவல்கள் (கருத்து, மின்னஞ்சல், தொடர்பு படிவம்)</li>
-<li>தானாகச் சேரும் தகவல்கள்: IP முகவரி, உலாவி வகை, பார்த்த பக்கங்கள், நேரம்</li>
+<li>Information you give us, such as comments and emails</li>
+<li>Information collected automatically, such as IP address, browser type, pages viewed and time of visit</li>
 </ul>
-<h2>குக்கீகள் (Cookies)</h2>
-<p>தளத்தைச் சிறப்பாகச் செயல்படுத்தவும் வாசகர் பழக்கங்களைப் புரிந்துகொள்ளவும் குக்கீகளைப் பயன்படுத்துகிறோம். உலாவி அமைப்புகளில் குக்கீகளை நிறுத்தலாம்.</p>
-<h2>மூன்றாம் தரப்பு சேவைகள்</h2>
-<p>Google Analytics / Search Console போன்ற பகுப்பாய்வு சேவைகள், மற்றும் விளம்பர சேவைகள் (எ.கா. Google AdSense) குக்கீகளைப் பயன்படுத்தி விளம்பரங்களைத் தனிப்பயனாக்கலாம். Google விளம்பர அமைப்புகளை <a href="https://adssettings.google.com" target="_blank" rel="noopener">adssettings.google.com</a> இல் மாற்றலாம்.</p>
-<h2>தகவல் பாதுகாப்பு</h2>
-<p>உங்கள் தகவல்களைத் தேவையின்றி விற்கவோ பகிரவோ மாட்டோம். சட்டப்படி கேட்கப்பட்டால் மட்டும் வெளியிடலாம்.</p>
-<h2>சிறார்கள்</h2>
-<p>13 வயதுக்குட்பட்டவர்களிடமிருந்து நாங்கள் தெரிந்தே தகவல்களைச் சேகரிப்பதில்லை.</p>
-<h2>உங்கள் உரிமைகள்</h2>
-<p>உங்கள் தகவல்களைப் பார்க்க, திருத்த, நீக்கக் கோர <a href="mailto:%(e)s">%(e)s</a> முகவரிக்கு எழுதுங்கள்.</p>
-<h2>மாற்றங்கள்</h2>
-<p>இந்தக் கொள்கை அவ்வப்போது புதுப்பிக்கப்படலாம்.</p>""" % {"e": EMAIL}
+<h2>Cookies</h2>
+<p>We use cookies to make the site work properly and to understand how readers use it. You can disable cookies in your browser settings.</p>
+<h2>Third-party services</h2>
+<p>Analytics services (such as Google Analytics and Search Console) and advertising services (such as Google AdSense) may use cookies to measure traffic and personalise ads. You can manage Google ad settings at <a href="https://adssettings.google.com" target="_blank" rel="noopener">adssettings.google.com</a>.</p>
+<h2>How we protect your data</h2>
+<p>We do not sell your personal information. We may disclose it only if required by law.</p>
+<h2>Children</h2>
+<p>We do not knowingly collect personal information from children under 13.</p>
+<h2>Your rights</h2>
+<p>To ask to see, correct or delete your information, write to """ + M + """.</p>
+<h2>Changes</h2>
+<p>We may update this policy from time to time.</p>"""
 
 PAGES = [
     {"slug": "about-us", "title": "About Us", "order": 1, "html": ABOUT},
@@ -153,8 +152,8 @@ PAGES = [
     {"slug": "editorial-policy", "title": "Editorial Policy", "order": 3, "html": EDITORIAL},
     {"slug": "corrections-policy", "title": "Corrections Policy", "order": 4, "html": CORRECTIONS},
     {"slug": "advertise-with-us", "title": "Advertise With Us", "order": 5, "html": ADVERTISE},
-    {"slug": "terms-and-conditions", "title": "Terms & Conditions", "order": 7, "html": TERMS},
     {"slug": "privacy-policy", "title": "Privacy Policy", "order": 6, "html": PRIVACY, "search": "privacy"},
+    {"slug": "terms-and-conditions", "title": "Terms & Conditions", "order": 7, "html": TERMS},
 ]
 
 
@@ -163,7 +162,8 @@ def create_all(wp):
     for p in PAGES:
         found = wp.find_pages(slug=p["slug"])
         if not found and p.get("search"):
-            found = wp.find_pages(search=p["search"])      # e.g. an existing "Privacy Policy" with another slug
+            hits = wp.find_pages(search=p["search"])
+            found = [h for h in hits if p["search"].lower() in str((h.get("title") or {}).get("rendered", "")).lower()]
         if found:
             skipped.append("%s (already exists: %s)" % (p["title"], found[0].get("link")))
             continue
