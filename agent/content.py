@@ -98,7 +98,7 @@ def esc(s):
     return html.escape(s or "", quote=True)
 
 
-def build_html(data, sources, related, health, sensitive):
+def build_html(data, sources, related, health, sensitive, official=False):
     parts = [sanitize(data["body_html"])]
     faq = [f for f in (data.get("faq") or []) if isinstance(f, dict) and f.get("q") and f.get("a")][:3]
     if faq:
@@ -110,14 +110,17 @@ def build_html(data, sources, related, health, sensitive):
         if sensitive:
             msg += " இது வயதுக்கேற்ற, நேரடியான பாலியல் ஆரோக்கிய கல்வி; சந்தேகங்களை நம்பகமான பெரியவர்கள் அல்லது மருத்துவரிடம் பேசுங்கள்."
         parts.append('<div class="nx-disclaimer">%s</div>' % esc(msg))
-    seen, links = set(), []
-    for s in sources:
-        name = s.get("source") or ""
-        if name and name not in seen and s.get("link"):
-            seen.add(name)
-            links.append('<a href="%s" rel="nofollow noopener" target="_blank">%s</a>' % (esc(s["link"]), esc(name)))
-    if links:
-        parts.append('<p class="nx-source">📰 செய்தி மூலம்: %s. இந்தக் கட்டுரை எங்கள் சொந்த வார்த்தைகளில் எழுதப்பட்டது.</p>' % ", ".join(links[:3]))
+    if official:
+        parts.append('<div class="nx-disclaimer">%s</div>' % esc("ℹ️ இது பொதுத் தகவலுக்காக மட்டுமே. விதிமுறைகள், தேதிகள், கட்டணங்கள் மாறலாம் - பயன்படுத்தும் முன் அதிகாரப்பூர்வ இணையதளம் / அலுவலகத்தில் உறுதி செய்யுங்கள். வேலை, கடன், ஆவணங்கள் பெயரில் யாருக்கும் முன்பணம் அனுப்பாதீர்கள்."))
+    import os
+    if os.environ.get("SHOW_SOURCE", "").strip().lower() in ("true", "1", "yes"):
+        names = []
+        for s_ in sources:
+            n = (s_.get("source") or "").strip()
+            if n and n not in names:
+                names.append(n)
+        if names:
+            parts.append('<p class="nx-source">📰 செய்தி மூலம்: %s</p>' % esc(", ".join(names[:3])))
     if related:
         lis = "".join('<li><a href="%s">%s</a></li>' % (esc(r["link"]), esc(text_of(r["title"]))) for r in related)
         parts.append('<div class="nx-related"><h3>இதையும் படிங்க 👇</h3><ul>%s</ul></div>' % lis)
