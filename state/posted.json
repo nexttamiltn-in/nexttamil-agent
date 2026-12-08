@@ -188,6 +188,62 @@
    "id": 377,
    "status": "future",
    "when": "2026-12-07T11:00:00"
+  },
+  "2026-12-08:buzz": {
+   "title": "punch dialogues origin: மாஸ் வசனங்கள் உருவான கதை!",
+   "url": "https://nexttamil.in/?p=406",
+   "id": 406,
+   "status": "future",
+   "when": "2026-12-08T03:30:00"
+  },
+  "2026-12-08:campus": {
+   "title": "High paying skills: காலேஜ் படிக்கும்போதே கத்துக்க டாப் 5!",
+   "url": "https://nexttamil.in/?p=412",
+   "id": 412,
+   "status": "future",
+   "when": "2026-12-08T08:00:00"
+  },
+  "2026-12-08:decoded": {
+   "title": "தினமும் எவ்வளவு தண்ணீர் குடிக்க வேண்டும்? 8 கிளாஸ் உண்மையா?",
+   "url": "https://nexttamil.in/?p=416",
+   "id": 416,
+   "status": "future",
+   "when": "2026-12-08T12:30:00"
+  },
+  "2026-12-08:money-talks": {
+   "title": "ஃப்ரீலான்சிங் தொடங்குவது எப்படி? ஸ்டூடண்ட்ஸ்க்கான ஈஸி கைடு!",
+   "url": "https://nexttamil.in/?p=414",
+   "id": 414,
+   "status": "future",
+   "when": "2026-12-08T09:30:00"
+  },
+  "2026-12-08:play": {
+   "title": "Free Fire MAX Asia Invitational: ஈஸ்போர்ட்ஸ் மாஸ் அப்டேட்!",
+   "url": "https://nexttamil.in/?p=410",
+   "id": 410,
+   "status": "future",
+   "when": "2026-12-08T06:30:00"
+  },
+  "2026-12-08:spotlight": {
+   "title": "Budget fashion hacks: கம்மியான செலவில் காலேஜ் கெத்து லுக்!",
+   "url": "https://nexttamil.in/?p=418",
+   "id": 418,
+   "status": "future",
+   "when": "2026-12-08T14:00:00"
+  },
+  "2026-12-08:tech-drop": {
+   "title": "iQOO 16s India launch: சிப்செட் & டிஸ்ப்ளே அப்டேட் வந்தாச்சு!",
+   "url": "https://nexttamil.in/?p=408",
+   "id": 408,
+   "status": "future",
+   "when": "2026-12-08T05:00:00"
+  },
+  "2026-12-08:trending": {
+   "title": "ரேஷன் கார்டு அப்டேட்: தமிழ்நாடு, கேரளா புதிய மாற்றங்கள்!",
+   "url": "https://nexttamil.in/?p=404",
+   "id": 404,
+   "status": "future",
+   "when": "2026-12-08T02:00:00"
   }
  },
  "seen": [
@@ -222,7 +278,10 @@
   "b760aab26ac680f1",
   "6f12ef2576d3b138",
   "3c0434439297a198",
-  "ac9c1c14dd1fb4fc"
+  "ac9c1c14dd1fb4fc",
+  "1254dc07174e77f1",
+  "27bcc5d5cee0d64d",
+  "783b6560010f43d1"
  ],
  "titles": [
   "Aston Villa vs Crystal Palace match update",
@@ -251,7 +310,15 @@
   "தங்கம் விலை நிலவரம்: US Fed வட்டி உயர்வு இந்தியாவை பாதிக்குமா?",
   "பாட்டி ஸ்டைல் பிரைன் குரோத்! கடல்வாழ் உயிரினத்தின் வேற லெவல் சயின்ஸ்",
   "Google Lens Hidden Features: யாருக்கும் தெரியாத செம டிப்ஸ்",
-  "இன்ஸ்டன்ட் நூடுல்ஸ் ரெசிபி: 5 நிமிடத்தில் வேற லெவல் டேஸ்ட்"
+  "இன்ஸ்டன்ட் நூடுல்ஸ் ரெசிபி: 5 நிமிடத்தில் வேற லெவல் டேஸ்ட்",
+  "ரேஷன் கார்டு அப்டேட்: தமிழ்நாடு, கேரளா புதிய மாற்றங்கள்!",
+  "punch dialogues origin: மாஸ் வசனங்கள் உருவான கதை!",
+  "iQOO 16s India launch: சிப்செட் & டிஸ்ப்ளே அப்டேட் வந்தாச்சு!",
+  "Free Fire MAX Asia Invitational: ஈஸ்போர்ட்ஸ் மாஸ் அப்டேட்!",
+  "High paying skills: காலேஜ் படிக்கும்போதே கத்துக்க டாப் 5!",
+  "ஃப்ரீலான்சிங் தொடங்குவது எப்படி? ஸ்டூடண்ட்ஸ்க்கான ஈஸி கைடு!",
+  "தினமும் எவ்வளவு தண்ணீர் குடிக்க வேண்டும்? 8 கிளாஸ் உண்மையா?",
+  "Budget fashion hacks: கம்மியான செலவில் காலேஜ் கெத்து லுக்!"
  ],
  "seeds": {
   "money-student": [
@@ -281,6 +348,21 @@
   ],
   "dec-mobile": [
    "Google Lens uses"
+  ],
+  "buzz-funfacts": [
+   "origin of famous movie dialogues"
+  ],
+  "campus-career": [
+   "skills that pay well"
+  ],
+  "money-sidehustle": [
+   "freelancing skills"
+  ],
+  "dec-health": [
+   "hydration facts"
+  ],
+  "spot-fashion": [
+   "budget fashion hacks"
   ]
  }
 }
