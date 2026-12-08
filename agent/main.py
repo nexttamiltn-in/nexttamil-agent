@@ -14,6 +14,7 @@ from .wp import WP, WPError
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 STATE_PATH = os.path.join(ROOT, "state", "posted.json")
 OUT_DIR = os.path.join(ROOT, "out")
+RUN_BUDGET_MIN = int(os.environ.get("RUN_BUDGET_MIN") or 60)
 
 
 # ---------------------------------------------------------------- state
@@ -23,14 +24,15 @@ def load_state():
             s = json.load(f)
     except Exception:
         s = {}
-    for k, v in (("done", {}), ("seen", []), ("titles", []), ("seeds", {})):
+    for k, v in (("done", {}), ("seen", []), ("titles", []), ("seeds", {}), ("slot_titles", {})):
         s.setdefault(k, v)
     return s
 
 
 def save_state(s):
     s["seen"] = s["seen"][-800:]
-    s["titles"] = s["titles"][-150:]
+    s["titles"] = s["titles"][-400:]
+    s["slot_titles"] = {k: v[-40:] for k, v in s["slot_titles"].items()}
     keep = sorted(s["done"])[-120:]
     s["done"] = {k: s["done"][k] for k in keep}
     os.makedirs(os.path.dirname(STATE_PATH), exist_ok=True)
@@ -51,6 +53,11 @@ def pick_seed(mode, state, today, slot_id):
         state["seeds"][mode["id"]] = []
         pool = list(mode["seeds"])
     return random.Random("%s-%s" % (today, slot_id)).choice(pool)
+
+
+def recent_titles(state, slot_id):
+    own = state["slot_titles"].get(slot_id, [])[-30:]
+    return own + [t for t in state["titles"][-15:] if t not in own]
 
 
 def source_texts(item):
@@ -113,7 +120,7 @@ def expand(data, target):
 def write(slot, mode, item, seed, state, today):
     target = 380 if item else 480
     floor = 200 if item else 180
-    prompt = prompts.build(config.CATS[slot["cat"]]["label"], mode, item, seed, state["titles"][-40:],
+    prompt = prompts.build(config.CATS[slot["cat"]]["label"], mode, item, seed, recent_titles(state, slot["id"]),
                            today.isoformat(), target)
     feedback, best = "", None
     for _ in range(2):
@@ -185,16 +192,37 @@ def schedule_times(slots, now, today):
     return out
 
 
-def active_slots(only=None):
+def active_slots(only=None, today=None):
+    wd = (today or dt.datetime.now(config.IST).date()).weekday()
     slots = []
     for s in config.SLOTS:
         env = s.get("optional_env")
         if env and os.environ.get(env, "true").strip().lower() in ("false", "0", "no", "off"):
             continue
+        if "days" in s and wd not in s["days"]:
+            continue
         if only and s["id"] != only:
             continue
         slots.append(s)
+    limit = os.environ.get("DAILY_LIMIT", "").strip()
+    if limit.isdigit() and int(limit) > 0 and not only:          # e.g. DAILY_LIMIT=10 keeps the 10 core slots
+        keep = sorted(slots, key=lambda s: (s.get("pri", 2), s["time"]))[: int(limit)]
+        slots = [s for s in slots if s in keep]
+    slots = sorted(slots, key=lambda s: config.ORDER.index(s["id"]) if s["id"] in config.ORDER else 99)
+    _spread(slots)
     return slots
+
+
+def _spread(slots):
+    """Evenly spread the posts between START_TIME and END_TIME (IST)."""
+    if not slots:
+        return
+    sh, sm = map(int, config.START_TIME.split(":"))
+    eh, em = map(int, config.END_TIME.split(":"))
+    a, b, n = sh * 60 + sm, eh * 60 + em, len(slots)
+    for i, s in enumerate(slots):
+        mins = a if n == 1 else a + round(i * (b - a) / (n - 1))
+        s["time"] = "%02d:%02d" % (mins // 60, mins % 60)
 
 
 def check():
@@ -237,12 +265,15 @@ def run(mode_name, only, force):
     state = load_state()
     now = dt.datetime.now(config.IST)
     today = now.date()
-    slots = active_slots(only)
+    if now.hour >= 20:          # the nightly run (23:00 IST) plans TOMORROW's posts
+        today = today + dt.timedelta(days=1)
+    slots = active_slots(only, today)
     todo = [s for s in slots if force or dry or ("%s:%s" % (today, s["id"])) not in state["done"]]
     if not todo:
         print("Nothing to do - all %d slots for %s are already done." % (len(slots), today))
         return 0
     print("Plan for %s: %d post(s) -> %s" % (today, len(todo), ", ".join(s["id"] for s in todo)))
+    todo.sort(key=lambda s: s["time"])
     times = schedule_times(todo, now, today)
     wp = None
     if not dry:
@@ -260,9 +291,9 @@ def run(mode_name, only, force):
         maker = None
     try:
         for n, slot in enumerate(todo):
-            if time.monotonic() - run_start > 35 * 60:
+            if time.monotonic() - run_start > RUN_BUDGET_MIN * 60:
                 rest = [s["id"] for s in todo[n:]]
-                print("\nTime budget (35 min) used. Not started:", ", ".join(rest), "-> run the workflow again to finish them.")
+                print("\nTime budget (%d min) used. Not started:", ", ".join(rest), "-> run the workflow again to finish them.")
                 failed.extend(rest)
                 break
             llm.DEADLINE = time.monotonic() + 300      # max 5 minutes per post
@@ -285,7 +316,7 @@ def run(mode_name, only, force):
                     related = wp.recent(cid, 3)
                     if len(related) < 3:
                         related += [r for r in wp.recent(None, 4) if r not in related][: 3 - len(related)]
-                html_final = content.build_html(data, srcs, related, m.get("health", False), m.get("sensitive", False))
+                html_final = content.build_html(data, srcs, related, m.get("health", False), m.get("sensitive", False), m["id"] in config.OFFICIAL_MODES)
                 img = None
                 if maker:
                     try:
@@ -321,6 +352,7 @@ def run(mode_name, only, force):
                     state["done"][key] = {"title": title, "url": r.get("link"), "id": r.get("id"), "status": r.get("status"),
                                           "when": payload.get("date_gmt", "draft")}
                     state["titles"].append(title)
+                    state["slot_titles"].setdefault(slot["id"], []).append(title)
                     if item:
                         state["seen"].append(item["id"])
                     if seed:
@@ -334,7 +366,7 @@ def run(mode_name, only, force):
                 traceback.print_exc()
                 if not dry:
                     save_state(state)
-            time.sleep(8)   # stay inside the free-tier rate limit
+            time.sleep(5)   # stay inside the free-tier rate limit
     finally:
         if maker:
             maker.__exit__()
