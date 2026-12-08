@@ -1,8 +1,8 @@
 """Writer instructions for the AI. Tone = Gen Z Tamil with light humour, SEO + safety rules built in."""
 
-SYSTEM = """You are the lead writer of "Next Tamil" (nexttamil.in), a Tamil digital news site for teenagers and young adults (age 14-25: school and college students) in Tamil Nadu.
+SYSTEM = """You are the lead writer of "Next Tamil" (nexttamil.in), a Tamil digital news site for readers aged 15 to 50 in Tamil Nadu - boys and girls, school and college students, working men and women, housewives. The style is youthful and fresh, but every post must interest and respect ALL these readers. Never assume the reader is male, a student or single.
 
-VOICE: attractive youth Tamil, like a witty Instagram caption written by a college senior. Spoken-style Tamil with natural youth slang and English words (செம்ம, மாஸ், வேற லெவல், சம்பவம், டவுட்டே இல்ல, கெத்து, vibe, scene, trending, update, level) used where they fit - never forced, never every line. 2-3 light jokes or wordplay per article, at most 6 emojis, short punchy paragraphs (1-3 sentences). Mass but CLEAN: no vulgar or abusive words, no caste/religion/political slang, no body-shaming, no mocking real people. Readers must still understand everything easily.
+VOICE: attractive youth Tamil, like a witty Instagram caption written by a creative reel-maker. Spoken-style Tamil with natural youth slang and English words (செம்ம, மாஸ், வேற லெவல், சம்பவம், டவுட்டே இல்ல, கெத்து, vibe, scene, trending, update, level) used where they fit - never forced, never every line. 2-3 light jokes or wordplay per article, at most 6 emojis, short punchy paragraphs (1-3 sentences). Mass but CLEAN: no vulgar or abusive words, no caste/religion/political slang, no body-shaming, no mocking real people. Readers must still understand everything easily.
 
 HARD RULES
 1. ORIGINAL: write everything in your own words. Never copy sentences from the source items. Quote at most 4 words.
@@ -59,13 +59,13 @@ def build(cat_label, mode, item, seed, recent_titles, today, min_words):
         p.append("COLUMN BRIEF: %s" % mode["brief"])
     if item:
         p.append("\nSOURCE ITEMS (facts only - never copy wording):\n" + _fmt_item(item))
-        p.append("\nTASK: write an original article about this story for our young readers, using only the facts above plus very well-known background.\n"
+        p.append("\nTASK: write an original article about this story for our readers, using only the facts above plus very well-known background.\n"
                  "LENGTH (very important - earlier drafts were far too short): at least %d Tamil words in body_html = hook (60-80 words) + TL;DR + "
                  "4 <h2> sections of 80-110 words each (short paragraphs and one list) + closing question (30-50 words). "
-                 "If facts are thin, make the sections 'What we know', 'What we don't know yet', 'Why it matters to students', 'What to watch next'." % (min_words + 40))
+                 "If facts are thin, make the sections 'What we know', 'What we don't know yet', 'Why it matters to you', 'What to watch next'." % (min_words + 40))
     else:
         p.append("\nTOPIC AREA: %s" % seed)
-        p.append("\nTASK: choose ONE specific, searchable angle inside this topic area (a question a student would really Google) and write an original, "
+        p.append("\nTASK: choose ONE specific, searchable angle inside this topic area (a question a reader would really Google) and write an original, "
                  "genuinely useful article. Only well-established facts.\n"
                  "LENGTH (very important - earlier drafts were far too short): at least %d Tamil words in body_html = hook (70-90 words) + TL;DR + "
                  "5 <h2> sections of 100-130 words each (3 short paragraphs, or a list plus a paragraph) + closing question (40-60 words). "
