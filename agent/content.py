@@ -125,3 +125,78 @@ def build_html(data, sources, related, health, sensitive, official=False):
         lis = "".join('<li><a href="%s">%s</a></li>' % (esc(r["link"]), esc(text_of(r["title"]))) for r in related)
         parts.append('<div class="nx-related"><h3>இதையும் படிங்க 👇</h3><ul>%s</ul></div>' % lis)
     return "\n".join(parts)
+
+
+# ---------- language guard: only Tamil script + plain English letters are allowed ----------
+import unicodedata
+
+_TOKEN = re.compile(r"[^\s/|,;:()\[\]{}<>\"'\u201c\u201d\u2018\u2019!?.\u2026\u2013\u2014\-]+")
+
+
+def _script(ch):
+    o = ord(ch)
+    if 0x0B80 <= o <= 0x0BFF:
+        return "ta"
+    if ch.isascii() and ch.isalpha():
+        return "en"
+    if ch.isalpha():
+        return "other"          # Hindi/Devanagari, other Indian scripts, accented Latin, Arabic, CJK...
+    return None
+
+
+def _scripts(tok):
+    return {x for x in map(_script, tok) if x}
+
+
+def find_bad_tokens(text):
+    """Words that mix scripts or use any script other than Tamil / plain English."""
+    bad = []
+    for tok in _TOKEN.findall(text or ""):
+        sc = _scripts(tok)
+        if "other" in sc or ("ta" in sc and "en" in sc):
+            if tok not in bad:
+                bad.append(tok)
+    return bad
+
+
+def _fix_token(tok):
+    sc = _scripts(tok)
+    if "other" in sc:
+        folded = "".join(c for c in unicodedata.normalize("NFKD", tok) if not unicodedata.combining(c))
+        if "other" in _scripts(folded):
+            return ""                       # Hindi etc.: drop the word
+        tok, sc = folded, _scripts(folded)
+    if "ta" in sc and "en" in sc:           # Androidல -> Android-ல
+        tok = re.sub(r"([A-Za-z0-9])([\u0B80-\u0BFF])", r"\1-\2", tok)
+        tok = re.sub(r"([\u0B80-\u0BFF])([A-Za-z])", r"\1-\2", tok)
+    return tok
+
+
+def fix_text(text):
+    out = _TOKEN.sub(lambda m: _fix_token(m.group(0)), text or "")
+    return re.sub(r"[ \t]{2,}", " ", out)
+
+
+def fix_html(h):
+    """Fix text nodes only - never touch tags or URLs."""
+    parts = re.split(r"(<[^>]+>)", h or "")
+    return "".join(x if x.startswith("<") else fix_text(x) for x in parts)
+
+
+def fields_text(d):
+    faq = " ".join("%s %s" % (f.get("q", ""), f.get("a", "")) for f in (d.get("faq") or []) if isinstance(f, dict))
+    return " ".join([str(d.get(k) or "") for k in ("title", "meta_description", "excerpt", "image_headline")]
+                    + [text_of(d.get("body_html", "")), faq, " ".join(map(str, d.get("tags") or []))])
+
+
+def fix_fields(d):
+    for k in ("title", "meta_description", "excerpt", "image_headline"):
+        if d.get(k):
+            d[k] = fix_text(str(d[k])).strip()
+    if d.get("body_html"):
+        d["body_html"] = fix_html(d["body_html"])
+    if d.get("faq"):
+        d["faq"] = [{"q": fix_text(str(f.get("q", ""))), "a": fix_text(str(f.get("a", "")))} for f in d["faq"] if isinstance(f, dict)]
+    if d.get("tags"):
+        d["tags"] = [t for t in (fix_text(str(t)).strip() for t in d["tags"]) if t]
+    return d
