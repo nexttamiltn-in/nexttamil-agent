@@ -104,3 +104,21 @@ class WP:
 
     def create_page(self, payload):
         return self._req("POST", "/pages", json=payload).json()
+
+    def all_posts(self):
+        out, page = [], 1
+        while True:
+            try:
+                batch = self._req("GET", "/posts", params={"per_page": 100, "page": page, "context": "edit",
+                                                           "status": "publish,future,draft,pending,private",
+                                                           "_fields": "id,link,title,content"}).json()
+            except WPError:
+                break
+            out += batch
+            if len(batch) < 100:
+                break
+            page += 1
+        return out
+
+    def update_post(self, post_id, payload):
+        return self._req("POST", "/posts/%d" % post_id, json=payload).json()
