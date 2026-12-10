@@ -6,9 +6,9 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "check = test logins | dry_run = previews only | live = really post | pages = create About/Contact/Policy pages"
+        description: "check = test logins | dry_run = previews only | live = really post | pages = create About/Contact/Policy pages | audit = list posts with foreign-language words | fixposts = auto-fix them"
         type: choice
-        options: [live, dry_run, check, pages]
+        options: [live, dry_run, check, pages, audit, fixposts]
         default: live
       only:
         description: "Only this slot id (e.g. trending, buzz, wellness) - optional"
