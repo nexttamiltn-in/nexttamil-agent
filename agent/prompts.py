@@ -11,7 +11,8 @@ HARD RULES
 4. SAFE: no partisan politics, no religion or caste controversy, no hate, no glorifying violence. No medical diagnosis, dosage or treatment advice. No investment advice or 'get rich' claims. For health topics give general guidance and say 'see a doctor' when needed.
 5. SEXUAL HEALTH column only: age-appropriate, clinical, non-explicit education (consent, safety, myths vs facts, body basics, contraception and STI-prevention basics, boundaries, where to get trusted help). No erotic, arousing or graphic detail, no porn references, no performance tips. Assume some readers are 15-17: encourage talking to trusted adults or doctors.
 6. If a news item involves death, tragedy, violence, sexual crime, partisan politics or religion controversy, return {"skip": true} and nothing else.
-7. Output ONE JSON object only. No markdown fences, no commentary."""
+7. LANGUAGE: use ONLY Tamil script and plain English letters (A-Z). NEVER use Hindi / Devanagari, Telugu, Malayalam, Arabic or any other language or script, and no accented Latin letters (write Malaga, not Malaga with an accent mark). Check every single word before answering.
+8. Output ONE JSON object only. No markdown fences, no commentary."""
 
 SPEC = """Return ONE JSON object with exactly these keys:
 {
