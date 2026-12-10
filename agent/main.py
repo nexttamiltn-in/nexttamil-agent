@@ -1,5 +1,6 @@
 """Next Tamil daily agent: creates today's 10 posts (9 categories + 1 night extra) and schedules them."""
 import argparse
+import copy
 import datetime as dt
 import json
 import os
@@ -120,10 +121,10 @@ def expand(data, target):
 def write(slot, mode, item, seed, state, today):
     target = 380 if item else 480
     floor = 200 if item else 180
-    prompt = prompts.build(config.CATS[slot["cat"]]["label"], mode, item, seed, recent_titles(state, slot["id"]),
+    prompt = prompts.build(config.CATS[slot["cat"]]["label"], mode, item, seed, state["titles"][-40:],
                            today.isoformat(), target)
     feedback, best = "", None
-    for _ in range(2):
+    for attempt in range(2):
         data = llm.generate_json(prompts.SYSTEM, prompt + feedback)
         if not isinstance(data, dict):
             feedback = "\n\nReturn a single JSON object."
@@ -137,18 +138,26 @@ def write(slot, mode, item, seed, state, today):
             feedback = "\n\nYOUR LAST ANSWER HAD PROBLEMS. Fix them and return the complete JSON again: " + "; ".join(hard)
             continue
         wc = content.word_count(data["body_html"])
+        notes = []
+        bad = content.find_bad_tokens(content.fields_text(data))
+        if bad:
+            print("   words in another language/script:", ", ".join(bad[:8]))
+            notes.append("These words are NOT Tamil or English: %s. Rewrite every sentence that contains them using ONLY Tamil script and plain English letters (A-Z): no Hindi, no other language, no accented letters." % ", ".join(bad[:12]))
+        if wc < target:
+            print("   draft has %d words (target %d)" % (wc, target))
+            notes.append("Your last draft had only %d words but the target is %d. Return the complete JSON again with a much longer body_html: add more sections, concrete examples, steps and fun facts." % (wc, target))
+        cand = content.fix_fields(copy.deepcopy(data)) if bad else data      # safety-net cleaned copy
         if best is None or wc > best[1]:
-            best = (data, wc, soft)
-        if wc >= target:
+            best = (cand, wc, soft)
+        if not notes:
             break
-        print("   draft has %d words (target %d)" % (wc, target))
-        feedback = ("\n\nYour last draft had only %d words but the target is %d. Return the complete JSON again with a much longer body_html: "
-                    "add more sections, concrete examples, steps and fun facts (keep every other rule)." % (wc, target))
+        feedback = "\n\n" + " ".join(notes) + " Keep every other rule."
     if not best:
         return None
     data, wc, soft = best
+    data = content.fix_fields(data)
     if wc < target and not item:
-        data = expand(data, target)
+        data = content.fix_fields(expand(data, target))
     kw = data["focus_keyword"].strip()
     if "title" in soft and len(kw) + len(data["title"]) < 78:
         data["title"] = "%s: %s" % (kw, data["title"])
@@ -391,6 +400,30 @@ def run_pages():
     return 0
 
 
+def run_audit(fix):
+    wp = WP(config.SITE_URL, os.environ["WP_USER"], os.environ["WP_APP_PASSWORD"])
+    print("Logged in as:", wp.me().get("name"))
+    posts = wp.all_posts()
+    print("Checking %d posts word by word..." % len(posts))
+    flagged = fixed = 0
+    for p in posts:
+        raw_c = (p.get("content") or {}).get("raw") or ""
+        raw_t = (p.get("title") or {}).get("raw") or ""
+        bad = content.find_bad_tokens(raw_t + " " + content.text_of(raw_c))
+        if not bad:
+            continue
+        flagged += 1
+        print("\n%s\n   words: %s" % (p.get("link"), ", ".join(bad[:15])))
+        if fix:
+            new_c, new_t = content.fix_html(raw_c), content.fix_text(raw_t).strip()
+            if new_c != raw_c or new_t != raw_t:
+                wp.update_post(p["id"], {"content": new_c, "title": new_t})
+                fixed += 1
+                print("   -> fixed")
+    print("\nDone. posts with foreign words: %d | fixed: %d | clean: %d" % (flagged, fixed, len(posts) - flagged))
+    return 0
+
+
 def write_preview():
     rows = []
     for f in sorted(os.listdir(OUT_DIR)):
@@ -410,12 +443,17 @@ def main():
     except Exception:
         pass
     ap = argparse.ArgumentParser()
-    ap.add_argument("--mode", default=os.environ.get("MODE", "live"), choices=["live", "dry_run", "check", "pages"])
+    ap.add_argument("--mode", default=os.environ.get("MODE", "live"), choices=["live", "dry_run", "check", "pages", "audit", "fixposts"])
     ap.add_argument("--only", default=os.environ.get("ONLY", "").strip() or None)
     ap.add_argument("--force", action="store_true", default=os.environ.get("FORCE", "").lower() == "true")
     a = ap.parse_args()
     if a.mode == "check":
         sys.exit(check())
+    if a.mode in ("audit", "fixposts"):
+        missing = [k for k in ("WP_USER", "WP_APP_PASSWORD") if not os.environ.get(k)]
+        if missing:
+            sys.exit("Missing secrets: %s" % ", ".join(missing))
+        sys.exit(run_audit(a.mode == "fixposts"))
     if a.mode == "pages":
         missing = [k for k in ("WP_USER", "WP_APP_PASSWORD") if not os.environ.get(k)]
         if missing:
