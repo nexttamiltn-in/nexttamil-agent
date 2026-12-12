@@ -159,7 +159,7 @@ def write(slot, mode, item, seed, state, today):
     if wc < target and not item:
         data = content.fix_fields(expand(data, target))
     kw = data["focus_keyword"].strip()
-    if "title" in soft and len(kw) + len(data["title"]) < 78:
+    if "title" in soft and len(kw) + len(data["title"]) + 2 <= content.TITLE_MAX:
         data["title"] = "%s: %s" % (kw, data["title"])
     if "meta" in soft:
         data["meta_description"] = ("%s - %s" % (kw, data["meta_description"]))[:158]
