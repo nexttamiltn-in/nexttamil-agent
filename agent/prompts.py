@@ -17,7 +17,7 @@ HARD RULES
 SPEC = """Return ONE JSON object with exactly these keys:
 {
  "skip": false,
- "title": "Tamil SEO headline, max 60 characters, focus keyword near the start, curiosity but truthful (no fake clickbait)",
+ "title": "Tamil SEO headline, STRICTLY under 55 characters including spaces, focus keyword near the start, curiosity but truthful (no fake clickbait)",
  "slug": "3-6 lowercase English words separated by hyphens describing the story",
  "focus_keyword": "natural 2-4 word search phrase (Tamil or English) that young people really search",
  "meta_description": "140-155 characters, includes the focus keyword, makes people want to click",
