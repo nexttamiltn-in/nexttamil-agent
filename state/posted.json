@@ -1,75 +1,5 @@
 {
  "done": {
-  "2026-12-05:buzz": {
-   "title": "இந்த வாரம் சினிமா: இந்த வாரம் ஓடிடி ரிலீஸ் மற்றும் சினிமா அப்டேட்",
-   "url": "https://nexttamil.in/?p=308",
-   "id": 308,
-   "status": "draft",
-   "when": "draft"
-  },
-  "2026-12-05:campus": {
-   "title": "NEO MBBS Clinical Boot Camp: ஃப்யூச்சர் டாக்டர்ஸுக்கு செம ட்ரெய்னிங்!",
-   "url": "https://nexttamil.in/?p=314",
-   "id": 314,
-   "status": "draft",
-   "when": "draft"
-  },
-  "2026-12-05:decoded": {
-   "title": "வானம் ஏன் நீல நிறமாக இருக்கிறது? ரேலே சிதறல் சயின்ஸ்",
-   "url": "https://nexttamil.in/?p=320",
-   "id": 320,
-   "status": "draft",
-   "when": "draft"
-  },
-  "2026-12-05:money-talks": {
-   "title": "கிரெடிட் கார்டு கடன் சிக்கல்: ஸ்டூடண்ட்ஸ் கவனத்திற்கு",
-   "url": "https://nexttamil.in/?p=316",
-   "id": 316,
-   "status": "draft",
-   "when": "draft"
-  },
-  "2026-12-05:play": {
-   "title": "LA Olympics 2028: புதிய IOA டீம் செம மாஸ் பிளான்!",
-   "url": "https://nexttamil.in/?p=312",
-   "id": 312,
-   "status": "draft",
-   "when": "draft"
-  },
-  "2026-12-05:spotlight": {
-   "title": "ஹாஸ்டல் நூடுல்ஸ் ரெசிபி: 10 நிமிடத்தில் சுவையான சமையல்",
-   "url": "https://nexttamil.in/?p=322",
-   "id": 322,
-   "status": "draft",
-   "when": "draft"
-  },
-  "2026-12-05:tech-drop": {
-   "title": "AI செய்திகள்: PIB அப்டேட் சொல்லும் மேட்டர்",
-   "url": "https://nexttamil.in/?p=310",
-   "id": 310,
-   "status": "draft",
-   "when": "draft"
-  },
-  "2026-12-05:trending": {
-   "title": "Aston Villa vs Crystal Palace match update",
-   "url": "https://nexttamil.in/?p=306",
-   "id": 306,
-   "status": "draft",
-   "when": "draft"
-  },
-  "2026-12-05:whats-next": {
-   "title": "காலையில் காபி குடிக்கலாமா? சயின்ஸ் சொல்வது என்ன?",
-   "url": "https://nexttamil.in/?p=318",
-   "id": 318,
-   "status": "draft",
-   "when": "draft"
-  },
-  "2026-12-06:buzz": {
-   "title": "இந்த வார OTT ரிலீஸ்: 12 புதிய படங்கள், வெப் தொடர்கள்!",
-   "url": "https://nexttamil.in/?p=335",
-   "id": 335,
-   "status": "draft",
-   "when": "draft"
-  },
   "2026-12-06:campus": {
    "title": "Crush ah handle பண்றது எப்படி? காலேஜ் ஸ்டூடண்ட்ஸ் டிப்ஸ்",
    "url": "https://nexttamil.in/?p=341",
@@ -776,6 +706,139 @@
    "id": 600,
    "status": "future",
    "when": "2026-12-11T19:30:00"
+  },
+  "2026-12-13:bike-car": {
+   "title": "JSW EV Launches 2027: செம்ம அப்டேட்!",
+   "url": "https://nexttamil.in/?p=681",
+   "id": 681,
+   "status": "future",
+   "when": "2026-12-13T14:15:00"
+  },
+  "2026-12-13:buzz-movies": {
+   "title": "ராமாயணா ஓடிடி ரிலீஸ் தேதி",
+   "url": "https://nexttamil.in/?p=673",
+   "id": 673,
+   "status": "future",
+   "when": "2026-12-13T09:15:00"
+  },
+  "2026-12-13:buzz-tv": {
+   "title": "டப் செய்யப்பட்ட சீரியல்ஸ் மவுசு",
+   "url": "https://nexttamil.in/?p=665",
+   "id": 665,
+   "status": "future",
+   "when": "2026-12-13T04:15:00"
+  },
+  "2026-12-13:campus-jobs": {
+   "title": "போமோடோரோ டெக்னிக்: படிப்புக்கு சூப்பர் போக்கஸ் டிப்ஸ்",
+   "url": "https://nexttamil.in/?p=663",
+   "id": 663,
+   "status": "future",
+   "when": "2026-12-13T03:00:00"
+  },
+  "2026-12-13:cooking": {
+   "title": "Khaana Khazana comeback: சமையல் ஷோ புது அப்டேட்",
+   "url": "https://nexttamil.in/?p=669",
+   "id": 669,
+   "status": "future",
+   "when": "2026-12-13T06:45:00"
+  },
+  "2026-12-13:fashion": {
+   "title": "Design Rebrand 2026 ஏமாற்றம் தந்தது ஏன்?",
+   "url": "https://nexttamil.in/?p=683",
+   "id": 683,
+   "status": "future",
+   "when": "2026-12-13T15:30:00"
+  },
+  "2026-12-13:game-tricks": {
+   "title": "BGMI Air ரிலீஸ்: லோ சைஸ் கேமிங்",
+   "url": "https://nexttamil.in/?p=655",
+   "id": 655,
+   "status": "future",
+   "when": "2026-12-12T22:00:00"
+  },
+  "2026-12-13:govt-services": {
+   "title": "PAN Aadhaar link: ஆன்லைனில் லிங்க் செய்வது எப்படி?",
+   "url": "https://nexttamil.in/?p=675",
+   "id": 675,
+   "status": "future",
+   "when": "2026-12-13T10:30:00"
+  },
+  "2026-12-13:health-women": {
+   "title": "வீட்டு உடற்பயிற்சி முறைகள்: பிஸியான பெண்களுக்கு ஈஸி",
+   "url": "https://nexttamil.in/?p=671",
+   "id": 671,
+   "status": "future",
+   "when": "2026-12-13T08:00:00"
+  },
+  "2026-12-13:home-gadgets": {
+   "title": "லேப்டாப் அசெசரிஸ் வாங்குவது எப்படி? முழு வழிகாட்டி",
+   "url": "https://nexttamil.in/?p=657",
+   "id": 657,
+   "status": "future",
+   "when": "2026-12-12T23:15:00"
+  },
+  "2026-12-13:mobile-tricks": {
+   "title": "கூகுள் சர்ச் ரேங்கிங் வேலை செய்வது எப்படி?",
+   "url": "https://nexttamil.in/?p=685",
+   "id": 685,
+   "status": "future",
+   "when": "2026-12-13T16:45:00"
+  },
+  "2026-12-13:money-bank": {
+   "title": "Home Loan EMI கால நீட்டிப்பு: அதிர்ச்சி தகவல்!",
+   "url": "https://nexttamil.in/?p=677",
+   "id": 677,
+   "status": "future",
+   "when": "2026-12-13T11:45:00"
+  },
+  "2026-12-13:next-invent": {
+   "title": "மனித உடல் அதிசயங்கள்: 5 மாஸ் உண்மைகள்!",
+   "url": "https://nexttamil.in/?p=653",
+   "id": 653,
+   "status": "future",
+   "when": "2026-12-12T20:45:00"
+  },
+  "2026-12-13:play-sports": {
+   "title": "Asian Games Gold: இந்திய மகளிர் கிரிக்கெட் மாஸ் வெற்றி!",
+   "url": "https://nexttamil.in/?p=679",
+   "id": 679,
+   "status": "future",
+   "when": "2026-12-13T13:00:00"
+  },
+  "2026-12-13:tech-network": {
+   "title": "Jio Cashback Offer: ஜியோ கேஷ்பேக் அப்டேட்",
+   "url": "https://nexttamil.in/?p=659",
+   "id": 659,
+   "status": "future",
+   "when": "2026-12-13T00:30:00"
+  },
+  "2026-12-13:tech-phones": {
+   "title": "Power Bank அப்டேட்: பெஸ்ட் சாய்ஸ் எவை?",
+   "url": "https://nexttamil.in/?p=667",
+   "id": 667,
+   "status": "future",
+   "when": "2026-12-13T05:30:00"
+  },
+  "2026-12-13:trend-1": {
+   "title": "இந்திய கிரிக்கெட் காலண்டர் 2027",
+   "url": "https://nexttamil.in/?p=661",
+   "id": 661,
+   "status": "future",
+   "when": "2026-12-13T01:45:00"
+  },
+  "2026-12-13:trend-2": {
+   "title": "Ronaldo Total Goals: 1000 கோல் மிஷின் லேட்டஸ்ட் அப்டேட்",
+   "url": "https://nexttamil.in/?p=687",
+   "id": 687,
+   "status": "future",
+   "when": "2026-12-13T18:00:00"
+  },
+  "2026-12-13:world-weird": {
+   "title": "Mitchell Starc Perth Test: மைதானத்தில் நடந்த சம்பவம்!",
+   "url": "https://nexttamil.in/?p=651",
+   "id": 651,
+   "status": "future",
+   "when": "2026-12-12T19:30:00"
   }
  },
  "seen": [
@@ -858,7 +921,20 @@
   "addb48ce6a513c50",
   "b8fc8378abb456a4",
   "0d7ca02d4eef0b64",
-  "94c138a61ff46612"
+  "94c138a61ff46612",
+  "785c9cdf7d8a0445",
+  "c5b3d9e3a9b26387",
+  "6c7332f9d7d02cd6",
+  "54d9cf5b71a5b68d",
+  "19f234d35fc034a7",
+  "f807d15dae557f9a",
+  "a97a7eb3d0217353",
+  "de27d376781c9a22",
+  "a57e08c2a3d16a74",
+  "3a273f1690c1dd21",
+  "0eac73a29ab6c7a4",
+  "38a8e215545cd74d",
+  "463c93fea48c399e"
  ],
  "titles": [
   "Aston Villa vs Crystal Palace match update",
@@ -971,7 +1047,26 @@
   "பைக் மைலேஜ் அதிகரிக்க சூப்பர் டிப்ஸ்: பெட்ரோல் சேமிக்க வழிகள்",
   "Sneaker care tips: உங்க ஸ்நீக்கரை புதுசு போல வைக்க 5 வழிகள்!",
   "ஆண்ட்ராய்டு போன் பேட்டரி பேக்கப் அதிகரிக்க 5 சீக்ரெட் செட்டிங்ஸ்!",
-  "Everton vs Arsenal Women Match Details"
+  "Everton vs Arsenal Women Match Details",
+  "Mitchell Starc Perth Test: மைதானத்தில் நடந்த சம்பவம்!",
+  "மனித உடல் அதிசயங்கள்: 5 மாஸ் உண்மைகள்!",
+  "BGMI Air ரிலீஸ்: லோ சைஸ் கேமிங்",
+  "லேப்டாப் அசெசரிஸ் வாங்குவது எப்படி? முழு வழிகாட்டி",
+  "Jio Cashback Offer: ஜியோ கேஷ்பேக் அப்டேட்",
+  "இந்திய கிரிக்கெட் காலண்டர் 2027",
+  "போமோடோரோ டெக்னிக்: படிப்புக்கு சூப்பர் போக்கஸ் டிப்ஸ்",
+  "டப் செய்யப்பட்ட சீரியல்ஸ் மவுசு",
+  "Power Bank அப்டேட்: பெஸ்ட் சாய்ஸ் எவை?",
+  "Khaana Khazana comeback: சமையல் ஷோ புது அப்டேட்",
+  "வீட்டு உடற்பயிற்சி முறைகள்: பிஸியான பெண்களுக்கு ஈஸி",
+  "ராமாயணா ஓடிடி ரிலீஸ் தேதி",
+  "PAN Aadhaar link: ஆன்லைனில் லிங்க் செய்வது எப்படி?",
+  "Home Loan EMI கால நீட்டிப்பு: அதிர்ச்சி தகவல்!",
+  "Asian Games Gold: இந்திய மகளிர் கிரிக்கெட் மாஸ் வெற்றி!",
+  "JSW EV Launches 2027: செம்ம அப்டேட்!",
+  "Design Rebrand 2026 ஏமாற்றம் தந்தது ஏன்?",
+  "கூகுள் சர்ச் ரேங்கிங் வேலை செய்வது எப்படி?",
+  "Ronaldo Total Goals: 1000 கோல் மிஷின் லேட்டஸ்ட் அப்டேட்"
  ],
  "seeds": {
   "money-student": [
@@ -980,12 +1075,14 @@
   "next-amazing": [
    "science of everyday things",
    "ocean mysteries",
-   "inventions made by accident"
+   "inventions made by accident",
+   "human body facts"
   ],
   "dec-howit": [
    "why the sky is blue",
    "how a rocket launches",
-   "how batteries age"
+   "how batteries age",
+   "how search engines rank pages"
   ],
   "spot-cooking": [
    "10-minute hostel recipes",
@@ -1004,7 +1101,8 @@
    "digital detox tips"
   ],
   "campus-study": [
-   "mock test strategy"
+   "mock test strategy",
+   "Pomodoro and focus tricks"
   ],
   "dec-mobile": [
    "Google Lens uses",
@@ -1039,11 +1137,13 @@
   "tv-funfacts": [
    "why serials get extended",
    "history of Tamil TV channels",
-   "festival special programmes"
+   "festival special programmes",
+   "dubbed serials craze"
   ],
   "gov-services": [
    "Aadhaar update steps",
-   "how to spot fake government websites"
+   "how to spot fake government websites",
+   "link PAN with Aadhaar"
   ],
   "money-home": [
    "emergency fund basics",
@@ -1058,14 +1158,16 @@
    "best phone settings for gaming"
   ],
   "accessories": [
-   "phone cases and screen guards"
+   "phone cases and screen guards",
+   "laptop accessories"
   ],
   "cook-tamil": [
    "festival sweets",
    "sunday special non-veg dishes"
   ],
   "women-wellness": [
-   "posture and back care at desk or kitchen"
+   "posture and back care at desk or kitchen",
+   "walking and home workout basics"
   ],
   "job-apply": [
    "work-from-home job scams to avoid"
@@ -1085,114 +1187,133 @@
    "ஜேம்ஸ் பேட்டர்சன் கொடுத்த $50M மெகா கிப்ட்: மாணவர்களுக்கு செம்ம லக்!",
    "தங்கக் கம்மல் திருட்டு: UP கடையில் பெண் செய்த விசித்திர வேலை!",
    "அதிசய கண்டுபிடிப்புகள்: தற்செயலாக கண்டுபிடிக்கப்பட்ட 5 பொருட்கள்!",
-   "Daisy Rickman Howl: இசை உலகில் என்ன இந்த புது வைப்?"
+   "Daisy Rickman Howl: இசை உலகில் என்ன இந்த புது வைப்?",
+   "Mitchell Starc Perth Test: மைதானத்தில் நடந்த சம்பவம்!"
   ],
   "next-invent": [
    "ஆழ்கடல் ரகசியங்கள்: நிலவை விட நமக்கு தெரியாத 5 மர்மங்கள்!",
    "இந்திய EV எதிர்காலம்: பேட்டரி டெக்னாலஜியில் அதிரடி மாற்றம்!",
    "இருட்டில் ஒளிரும் தேள்: பாலைவனத்தில் புதிய கண்டுபிடிப்பு!",
-   "Space Shuttle Discovery லேண்டிங்: நேரலையில் காண அருமையான வாய்ப்பு!"
+   "Space Shuttle Discovery லேண்டிங்: நேரலையில் காண அருமையான வாய்ப்பு!",
+   "மனித உடல் அதிசயங்கள்: 5 மாஸ் உண்மைகள்!"
   ],
   "game-tricks": [
    "Free Fire, Roblox டவுன்லோட் மோடு: நவம்பர் டாப் கேம்ஸ் லிஸ்ட்!",
    "BGMI Best Sensitivity Settings 2026: ப்ரோ பிளேயர் ஆவது எப்படி?",
    "BGMI Air India ரிலீஸ்: 1.7 கோடி பிளேயர்ஸ் கெத்து!",
-   "Phone Gaming Settings: லேக் இல்லாம விளையாட 5 மாஸ் டிப்ஸ்!"
+   "Phone Gaming Settings: லேக் இல்லாம விளையாட 5 மாஸ் டிப்ஸ்!",
+   "BGMI Air ரிலீஸ்: லோ சைஸ் கேமிங்"
   ],
   "home-gadgets": [
    "500 ரூபாய்க்குள் சூப்பர் கிப்ட் ஐடியாஸ்: பட்ஜெட் கிப்ட்ஸ்",
    "Phone Case வாங்குவது எப்படி? சரியான பாதுகாப்பு டிப்ஸ்",
    "Usha Air Fryer 4.5L: சமையல் வேலை இனி ஈஸி!",
-   "கரண்ட் பில் குறைக்க டிப்ஸ்: 5 சூப்பர் வழிகள்!"
+   "கரண்ட் பில் குறைக்க டிப்ஸ்: 5 சூப்பர் வழிகள்!",
+   "லேப்டாப் அசெசரிஸ் வாங்குவது எப்படி? முழு வழிகாட்டி"
   ],
   "tech-network": [
    "சரியான ரீசார்ஜ் பிளான் தேர்ந்தெடுப்பது எப்படி? சூப்பர் டிப்ஸ்",
    "BSNL New Offers: புதிய டிஜிட்டல் அப்டேட்ஸ்!",
    "Jio 1 Year Plan 2027: ஜியோவின் ஒரு வருட ரீசார்ஜ் பிளான்",
-   "இன்டர்நெட் வேகம் மாலையில் குறைய காரணம் என்ன? 5 சூப்பர் டிப்ஸ்!"
+   "இன்டர்நெட் வேகம் மாலையில் குறைய காரணம் என்ன? 5 சூப்பர் டிப்ஸ்!",
+   "Jio Cashback Offer: ஜியோ கேஷ்பேக் அப்டேட்"
   ],
   "trend-1": [
    "Primera Division புள்ளிப்பட்டியல்: மálaga நிலை என்ன?",
    "Dani Ceballos பேசுபொருள் ஆனது ஏன்? கூகுள் வைரல்",
    "Mark Zuckerberg சர்ச்சை மற்றும் WhatsApp புதிய வசதிகள்",
-   "Meteor Shower 2026: வானில் எரிகல் மழை! எப்போது பார்க்கலாம்?"
+   "Meteor Shower 2026: வானில் எரிகல் மழை! எப்போது பார்க்கலாம்?",
+   "இந்திய கிரிக்கெட் காலண்டர் 2027"
   ],
   "campus-jobs": [
    "TNPSC TANGEDCO Recruitment 2026: 1,166 காலிப்பணியிடங்கள்!",
    "டெல்லி ஐஐடி வேலைவாய்ப்பு 2026: 1270+ காலியிடங்கள்!",
    "Work from home job scams தவிர்ப்பது எப்படி?",
-   "CLAT 2027 Result தேதி எப்போது? லேட்டஸ்ட் முழு அப்டேட்ஸ்!"
+   "CLAT 2027 Result தேதி எப்போது? லேட்டஸ்ட் முழு அப்டேட்ஸ்!",
+   "போமோடோரோ டெக்னிக்: படிப்புக்கு சூப்பர் போக்கஸ் டிப்ஸ்"
   ],
   "buzz-tv": [
    "மெகா சீரியல் ரகசியம்: 1000 எபிசோட் வரை சீரியல் போவது ஏன்?",
    "தமிழ் டிவி வரலாறு: தூர்தர்ஷன் முதல் இன்றைய சீரியல் வரை!",
    "தமிழ் டிவி திருவிழா சிறப்பு நிகழ்ச்சிகள்: முழு விவரம்",
-   "மலையாள OTT ரிலீஸ்: இந்த வாரம் புது படங்கள் என்னென்ன?"
+   "மலையாள OTT ரிலீஸ்: இந்த வாரம் புது படங்கள் என்னென்ன?",
+   "டப் செய்யப்பட்ட சீரியல்ஸ் மவுசு"
   ],
   "tech-phones": [
    "Portronics Beem 590 Projector: பட்ஜெட் விலையில் Full HD தியேட்டர்",
    "Google Maps AI அப்டேட்: வந்தாச்சு அசத்தல் 'Ask Maps' வசதி!",
    "Xiaomi 18 Pro இந்தியாவில் களமிறங்கும் தேதி உறுதியானது!",
-   "AI மாடல் பாதுகாப்பு கேள்விக்குறியா? பிபிசி ஆய்வில் தகவல்!"
+   "AI மாடல் பாதுகாப்பு கேள்விக்குறியா? பிபிசி ஆய்வில் தகவல்!",
+   "Power Bank அப்டேட்: பெஸ்ட் சாய்ஸ் எவை?"
   ],
   "cooking": [
    "மதுரை ஸ்ட்ரீட் ஃபுட் ஹப்: தமிழ்நாட்டிலேயே மதுரைக்கு மட்டும் கிடைச்ச கெத்து!",
    "பாதாம் அல்வா செய்வது எப்படி? கல்யாண வீட்டு ஸ்டைல் டிப்ஸ்!",
    "Google Recipe Trends 2026: சுஷி முதல் பஞ்சாமிர்தம் வரை!",
-   "சிக்கன் சுக்கா செய்வது எப்படி? சண்டே ஸ்பெஷல் ஈஸி ரெசிபி!"
+   "சிக்கன் சுக்கா செய்வது எப்படி? சண்டே ஸ்பெஷல் ஈஸி ரெசிபி!",
+   "Khaana Khazana comeback: சமையல் ஷோ புது அப்டேட்"
   ],
   "health-women": [
    "மனநல மருத்துவர் யாருக்கு தேவை? தெரிந்து கொள்ளுங்கள்",
    "முதுகு வலி டிப்ஸ்: கிச்சன் டூ ஆபீஸ் டெஸ்க் வரை ஈஸி தீர்வு!",
    "ஜங்க் ஃபுட் கிரேவிங்ஸ்: 5 பெரிய கட்டுக்கதைகளும் உண்மைகளும்!",
-   "டிஜிட்டல் டிடாக்ஸ் டிப்ஸ்: நிம்மதியான தூக்கம் பெற 5 வழிகள்!"
+   "டிஜிட்டல் டிடாக்ஸ் டிப்ஸ்: நிம்மதியான தூக்கம் பெற 5 வழிகள்!",
+   "வீட்டு உடற்பயிற்சி முறைகள்: பிஸியான பெண்களுக்கு ஈஸி"
   ],
   "buzz-movies": [
    "இந்த வாரம் தியேட்டர் ரிலீஸ்: அறிவு முதல் மிஸ்டர் பாரத் வரை",
    "இந்த வார OTT ரிலீஸ்: அர்ஜுன் தாஸ், சர்வானந்த் படங்கள் லிஸ்ட்!",
    "Google Year in Search 2026: இந்தியாவில் வைரலான லிஸ்ட்!",
-   "சினிமா பாட்டு உருவாவது எப்படி? கம்போசிங் முதல் ரிலீஸ் வரை!"
+   "சினிமா பாட்டு உருவாவது எப்படி? கம்போசிங் முதல் ரிலீஸ் வரை!",
+   "ராமாயணா ஓடிடி ரிலீஸ் தேதி"
   ],
   "govt-services": [
    "ஆதார் அட்டை முகவரி மாற்றம் ஆன்லைனில் செய்வது எப்படி?",
    "வருமான வரி சட்டம் 2025: சாமானியர்கள் அறிய வேண்டிய மாற்றங்கள்!",
    "புதிய ரேஷன் கார்டு ஸ்டேட்டஸ்: ஆன்லைனில் செக் செய்வது எப்படி?",
-   "போலி அரசு இணையதளம் கண்டறிவது எப்படி? 5 எளிய வழிகள்!"
+   "போலி அரசு இணையதளம் கண்டறிவது எப்படி? 5 எளிய வழிகள்!",
+   "PAN Aadhaar link: ஆன்லைனில் லிங்க் செய்வது எப்படி?"
   ],
   "money-bank": [
    "எமெர்ஜென்சி ஃபண்ட் சேர்ப்பது எப்படி? 5 சிம்பிள் ஸ்டெப்ஸ்!",
    "வங்கி கடன் புதிய விதிகள்: 2027 முதல் RBI அதிரடி மாற்றம்!",
    "CIBIL score உயர்த்துவது எப்படி? 5 எளிய வழிகள்!",
-   "Needs vs Wants: தேவையற்ற செலவுகளை குறைக்க 5 மாஸ் டிப்ஸ்!"
+   "Needs vs Wants: தேவையற்ற செலவுகளை குறைக்க 5 மாஸ் டிப்ஸ்!",
+   "Home Loan EMI கால நீட்டிப்பு: அதிர்ச்சி தகவல்!"
   ],
   "play-sports": [
    "இந்திய கிரிக்கெட் அணி அப்டேட்: மேட்ச்கள், ஸ்கோர் கார்டு!",
    "Free Fire MAX India Cup 2026: எஸ்போர்ட்ஸ் களத்தில் மெகா மோதல்!",
    "Football Gear வாங்க போறீங்களா? கிறிஸ்துமஸ் டாப் கலெக்ஷன்!",
-   "கிரிக்கெட் விதிகள்: நீங்க தெரிஞ்சுக்க வேண்டிய 5 வினோதமான ரூல்ஸ்!"
+   "கிரிக்கெட் விதிகள்: நீங்க தெரிஞ்சுக்க வேண்டிய 5 வினோதமான ரூல்ஸ்!",
+   "Asian Games Gold: இந்திய மகளிர் கிரிக்கெட் மாஸ் வெற்றி!"
   ],
   "bike-car": [
    "முதல் பைக் வாங்குவது எப்படி? 2026-ல் டாப் டிப்ஸ்!",
    "KTM 160 Duke புதிய அப்டேட்: களமிறங்க ரெடியாகும் பைக்!",
    "CAFE 3 விதிகள்: கார் விலை உயருமா? முழு விவரம் இதோ!",
-   "பைக் மைலேஜ் அதிகரிக்க சூப்பர் டிப்ஸ்: பெட்ரோல் சேமிக்க வழிகள்"
+   "பைக் மைலேஜ் அதிகரிக்க சூப்பர் டிப்ஸ்: பெட்ரோல் சேமிக்க வழிகள்",
+   "JSW EV Launches 2027: செம்ம அப்டேட்!"
   ],
   "mobile-tricks": [
    "ராக்கெட் எப்படி விண்ணில் பாய்கிறது? சிம்பிள் எக்ஸ்பிளைன்!",
    "போனில் தமிழ் டைப்பிங் சூப்பர் டிப்ஸ்: வாட்ஸ்அப் சாட்டிங் வேற லெவல்!",
    "போன் பேட்டரி ஹெல்த் சீக்கிரம் குறைய காரணம் என்ன?",
-   "ஆண்ட்ராய்டு போன் பேட்டரி பேக்கப் அதிகரிக்க 5 சீக்ரெட் செட்டிங்ஸ்!"
+   "ஆண்ட்ராய்டு போன் பேட்டரி பேக்கப் அதிகரிக்க 5 சீக்ரெட் செட்டிங்ஸ்!",
+   "கூகுள் சர்ச் ரேங்கிங் வேலை செய்வது எப்படி?"
   ],
   "trend-2": [
    "School Holiday Today: டிசம்பர் 9 பள்ளி விடுமுறை அப்டேட்!",
    "Radhika Pandit Yash Wedding Video: வைரல் வீடியோ!",
    "யுரோப்பா லீக் கொண்டாட்டம்: மிலனில் சண்டர்லேண்ட் செய்த மேஜிக்!",
-   "Everton vs Arsenal Women Match Details"
+   "Everton vs Arsenal Women Match Details",
+   "Ronaldo Total Goals: 1000 கோல் மிஷின் லேட்டஸ்ட் அப்டேட்"
   ],
   "fashion": [
    "Fashion Trends 2026: வோக் தேர்வு செய்த டாப் ரன்வே ஷோஸ்!",
    "Kurti styling ideas: ஒரே குர்தி 5 விதமான கெத்து லுக்!",
-   "Sneaker care tips: உங்க ஸ்நீக்கரை புதுசு போல வைக்க 5 வழிகள்!"
+   "Sneaker care tips: உங்க ஸ்நீக்கரை புதுசு போல வைக்க 5 வழிகள்!",
+   "Design Rebrand 2026 ஏமாற்றம் தந்தது ஏன்?"
   ]
  }
 }
