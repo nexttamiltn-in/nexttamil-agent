@@ -189,10 +189,26 @@ def fields_text(d):
                     + [text_of(d.get("body_html", "")), faq, " ".join(map(str, d.get("tags") or []))])
 
 
+# ---------- SEO title guard ----------
+TITLE_MAX = 55
+
+
+def trim_title(title, limit=TITLE_MAX):
+    """Shorten a long title at a word boundary."""
+    title = (title or "").strip()
+    if len(title) <= limit:
+        return title
+    cut = title[:limit + 1]
+    cut = cut.rsplit(" ", 1)[0] if " " in cut else title[:limit]
+    return cut.rstrip(" :;,-\u2013\u2014|")
+
+
 def fix_fields(d):
     for k in ("title", "meta_description", "excerpt", "image_headline"):
         if d.get(k):
             d[k] = fix_text(str(d[k])).strip()
+    if d.get("title"):
+        d["title"] = trim_title(d["title"])
     if d.get("body_html"):
         d["body_html"] = fix_html(d["body_html"])
     if d.get("faq"):
