@@ -162,7 +162,7 @@ def write(slot, mode, item, seed, state, today):
     if "title" in soft and len(kw) + len(data["title"]) + 2 <= content.TITLE_MAX:
         data["title"] = "%s: %s" % (kw, data["title"])
     if "meta" in soft:
-        data["meta_description"] = ("%s - %s" % (kw, data["meta_description"]))[:158]
+        data["meta_description"] = content.trim_title("%s - %s" % (kw, data["meta_description"]), content.DESC_MAX)
     return data
 
 
@@ -302,7 +302,7 @@ def run(mode_name, only, force):
         for n, slot in enumerate(todo):
             if time.monotonic() - run_start > RUN_BUDGET_MIN * 60:
                 rest = [s["id"] for s in todo[n:]]
-                print("\nTime budget (%d min) used. Not started:", ", ".join(rest), "-> run the workflow again to finish them.")
+                print("\nTime budget (%d min) used. Not started:" % RUN_BUDGET_MIN, ", ".join(rest), "-> run the workflow again to finish them.")
                 failed.extend(rest)
                 break
             llm.DEADLINE = time.monotonic() + 300      # max 5 minutes per post
@@ -358,6 +358,8 @@ def run(mode_name, only, force):
                     r = wp.create_post(payload)
                     if "nx_focus_keyword" not in (r.get("meta") or {}):
                         print("   NOTE: focus keyword NOT saved - install/activate the NextTamil Bridge plugin v1.1 (Plugins page)")
+                    if "rank_math_focus_keyword" not in (r.get("meta") or {}):
+                        print("   NOTE: Rank Math fields NOT saved - the plugin has not registered them for the REST API")
                     state["done"][key] = {"title": title, "url": r.get("link"), "id": r.get("id"), "status": r.get("status"),
                                           "when": payload.get("date_gmt", "draft")}
                     state["titles"].append(title)
