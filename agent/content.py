@@ -189,8 +189,9 @@ def fields_text(d):
                     + [text_of(d.get("body_html", "")), faq, " ".join(map(str, d.get("tags") or []))])
 
 
-# ---------- SEO title guard ----------
+# ---------- SEO title / description guard ----------
 TITLE_MAX = 55
+DESC_MAX = 155
 
 
 def trim_title(title, limit=TITLE_MAX):
@@ -209,6 +210,8 @@ def fix_fields(d):
             d[k] = fix_text(str(d[k])).strip()
     if d.get("title"):
         d["title"] = trim_title(d["title"])
+    if d.get("meta_description"):
+        d["meta_description"] = trim_title(d["meta_description"], DESC_MAX)
     if d.get("body_html"):
         d["body_html"] = fix_html(d["body_html"])
     if d.get("faq"):
