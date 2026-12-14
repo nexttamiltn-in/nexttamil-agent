@@ -17,10 +17,10 @@ HARD RULES
 SPEC = """Return ONE JSON object with exactly these keys:
 {
  "skip": false,
- "title": "Tamil SEO headline, STRICTLY under 55 characters including spaces, focus keyword near the start, curiosity but truthful (no fake clickbait)",
+ "title": "Tamil SEO headline, MAXIMUM 55 characters including spaces and punctuation (count every Tamil vowel sign and dot as a character), focus keyword at the start, no site name, curiosity but truthful (no fake clickbait)",
  "slug": "3-6 lowercase English words separated by hyphens describing the story",
  "focus_keyword": "natural 2-4 word search phrase (Tamil or English) that young people really search",
- "meta_description": "140-155 characters, includes the focus keyword, makes people want to click",
+ "meta_description": "120-155 characters, mainly Tamil with common English search words, includes the focus keyword once, makes people want to click",
  "excerpt": "one catchy sentence (max 30 words)",
  "tags": ["3 to 5 short tags"],
  "image_headline": "punchy 3-7 word Tamil/English headline for the thumbnail",
@@ -31,6 +31,7 @@ SPEC = """Return ONE JSON object with exactly these keys:
 
 body_html rules:
 - Allowed tags only: p, h2, h3, ul, ol, li, strong, em, blockquote, a, div, span, br. No h1, no images, no scripts, no inline styles.
+- HEADING ORDER: every main section starts with <h2>. Use <h3> only for a sub-section inside an <h2> section. The first heading must be <h2>. Never skip a level.
 - Start with a hooking <p> (2-3 lines) that contains the focus keyword.
 - Then <div class="nx-tldr"><strong>⚡ ஒரு வரியில்:</strong> one-sentence summary</div>
 - Then 3-4 <h2> sections (one h2 must contain the focus keyword), each with short paragraphs; include at least one <ul> list. Use <strong> for key facts.
