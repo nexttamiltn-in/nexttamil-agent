@@ -6,9 +6,9 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "check = test logins | dry_run = previews only | live = really post | pages = create About/Contact/Policy pages | audit = list posts with foreign-language words | fixposts = auto-fix them"
+        description: "check = test logins | dry_run = previews only | live = really post | pages = create About/Contact/Policy pages | audit = list posts with foreign-language words | fixposts = auto-fix them | seofix = apply seo_fixes.json (SEO title + meta)"
         type: choice
-        options: [live, dry_run, check, pages, audit, fixposts]
+        options: [live, dry_run, check, pages, audit, fixposts, seofix]
         default: live
       only:
         description: "Only this slot id (e.g. trending, buzz, wellness) - optional"
@@ -42,6 +42,7 @@ jobs:
         run: pip install -r requirements.txt
 
       - name: Install fonts + browser (for feature images)
+        if: github.event.inputs.mode != 'seofix'
         run: |
           sudo apt-get update -y
           sudo apt-get install -y fonts-noto-core fonts-noto-color-emoji
