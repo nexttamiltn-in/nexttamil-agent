@@ -86,6 +86,8 @@ def validate(d, floor, src_texts):
     ov = content.overlap(body, src_texts)
     if ov > 2:
         hard.append("copied wording from the sources (%d long matches) - rewrite fully in your own words" % ov)
+    if len(d["meta_description"].strip()) < 90:
+        hard.append("meta_description too short (need 100-140 characters)")
     kw = d["focus_keyword"].strip().lower()
     if kw not in d["title"].lower():
         soft.append("title")
@@ -161,8 +163,8 @@ def write(slot, mode, item, seed, state, today):
     kw = data["focus_keyword"].strip()
     if "title" in soft and len(kw) + len(data["title"]) + 2 <= content.TITLE_MAX:
         data["title"] = "%s: %s" % (kw, data["title"])
-    if "meta" in soft:
-        data["meta_description"] = content.trim_title("%s - %s" % (kw, data["meta_description"]), content.DESC_MAX)
+    # NOTE: the old fix that glued "<keyword> - " in front of the meta description was removed:
+    # it made descriptions look spammy and hurt click-through. The prompt now asks for the keyword.
     return data
 
 
@@ -426,6 +428,32 @@ def run_audit(fix):
     return 0
 
 
+def run_seofix():
+    """Apply seo_fixes.json: set the Rank Math SEO title + meta description on existing posts/pages by slug."""
+    path = os.path.join(ROOT, "seo_fixes.json")
+    with open(path, encoding="utf-8") as f:
+        fixes = json.load(f)
+    wp = WP(config.SITE_URL, os.environ["WP_USER"], os.environ["WP_APP_PASSWORD"])
+    print("Logged in as:", wp.me().get("name"))
+    ok = bad = 0
+    for fx in fixes:
+        kind, p = wp.find_by_slug(fx["slug"])
+        if not p:
+            print("NOT FOUND:", fx["slug"])
+            bad += 1
+            continue
+        meta = {"rank_math_title": fx["seo_title"], "rank_math_description": fx["meta_description"]}
+        r = wp.update_item(kind, p["id"], {"meta": meta})
+        saved = (r.get("meta") or {}).get("rank_math_description") == fx["meta_description"]
+        print("%s [%s]: %s" % ("UPDATED" if saved else "NOT SAVED (Rank Math field not registered for REST)", kind, p["link"]))
+        if saved:
+            ok += 1
+        else:
+            bad += 1
+    print("\nDone. updated=%d problems=%d" % (ok, bad))
+    return 1 if bad else 0
+
+
 def write_preview():
     rows = []
     for f in sorted(os.listdir(OUT_DIR)):
@@ -445,7 +473,8 @@ def main():
     except Exception:
         pass
     ap = argparse.ArgumentParser()
-    ap.add_argument("--mode", default=os.environ.get("MODE", "live"), choices=["live", "dry_run", "check", "pages", "audit", "fixposts"])
+    ap.add_argument("--mode", default=os.environ.get("MODE", "live"),
+                    choices=["live", "dry_run", "check", "pages", "audit", "fixposts", "seofix"])
     ap.add_argument("--only", default=os.environ.get("ONLY", "").strip() or None)
     ap.add_argument("--force", action="store_true", default=os.environ.get("FORCE", "").lower() == "true")
     a = ap.parse_args()
@@ -456,6 +485,11 @@ def main():
         if missing:
             sys.exit("Missing secrets: %s" % ", ".join(missing))
         sys.exit(run_audit(a.mode == "fixposts"))
+    if a.mode == "seofix":
+        missing = [k for k in ("WP_USER", "WP_APP_PASSWORD") if not os.environ.get(k)]
+        if missing:
+            sys.exit("Missing secrets: %s" % ", ".join(missing))
+        sys.exit(run_seofix())
     if a.mode == "pages":
         missing = [k for k in ("WP_USER", "WP_APP_PASSWORD") if not os.environ.get(k)]
         if missing:
