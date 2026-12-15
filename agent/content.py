@@ -190,8 +190,9 @@ def fields_text(d):
 
 
 # ---------- SEO title / description guard ----------
-TITLE_MAX = 55
-DESC_MAX = 155
+# Tamil glyphs are wide, so Google cuts Tamil titles/descriptions earlier than English ones.
+TITLE_MAX = 48
+DESC_MAX = 140
 
 
 def trim_title(title, limit=TITLE_MAX):
