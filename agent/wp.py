@@ -122,3 +122,16 @@ class WP:
 
     def update_post(self, post_id, payload):
         return self._req("POST", "/posts/%d" % post_id, json=payload).json()
+
+    # ---- used by the "seofix" mode (works for both posts and pages) ----
+    def find_by_slug(self, slug):
+        """Return ("posts"|"pages", item) for a published slug, or (None, None)."""
+        for kind in ("posts", "pages"):
+            data = self._req("GET", "/" + kind, params={"slug": slug, "status": "publish",
+                                                        "_fields": "id,link,slug"}).json()
+            if data:
+                return kind, data[0]
+        return None, None
+
+    def update_item(self, kind, item_id, payload):
+        return self._req("POST", "/%s/%d" % (kind, item_id), json=payload).json()
