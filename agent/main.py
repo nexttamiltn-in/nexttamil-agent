@@ -347,6 +347,41 @@ def run_goldcheck():
     return 0
 
 
+def _late(now):
+    """The last gold check of the day is at 11:40 IST. From 11:30 on, 'not ready' is reported as a failure (red workflow)."""
+    return now.hour * 60 + now.minute >= 11 * 60 + 30
+
+
+def run_goldgate():
+    """Cheap pre-check used by the workflow BEFORE the heavy steps (browser install). Writes go=true/false to $GITHUB_OUTPUT."""
+    now = dt.datetime.now(config.IST)
+    today = now.date()
+    state = load_state()
+
+    def out(v):
+        path = os.environ.get("GITHUB_OUTPUT")
+        if path:
+            with open(path, "a", encoding="utf-8") as f:
+                f.write("go=%s\n" % v)
+    if "%s:gold-rate" % today in state["done"]:
+        print("Gold post for %s is already published - nothing to do." % today)
+        out("false")
+        return 0
+    try:
+        sources.gold_chennai(today, state.get("gold_last"))
+    except sources.NotReady as e:
+        print("NOT READY:", e)
+        out("false")
+        return 1 if _late(now) else 0              # still not confirmed at the last check -> make the workflow go red
+    except Exception as e:
+        print("gold pre-check error (the full run will report it):", e)
+        out("true")
+        return 0
+    print("New rate confirmed by the sources - running the agent.")
+    out("true")
+    return 0
+
+
 def run(mode_name, only, force):
     dry = mode_name == "dry_run"
     state = load_state()
@@ -463,8 +498,8 @@ def run(mode_name, only, force):
             except sources.NotReady as e:
                 # not an error: the new data is not out / not confirmed yet. The next cron run tries again.
                 print("   NOT READY:", e)
-                if now.hour >= 12 and slot.get("publish_now"):
-                    failed.append(slot["id"])               # still not ready at noon -> make the workflow go red
+                if _late(now) and slot.get("publish_now"):
+                    failed.append(slot["id"])               # still not ready at the last check -> make the workflow go red
                 else:
                     waiting.append(slot["id"])
             except Exception as e:
@@ -568,7 +603,7 @@ def main():
         pass
     ap = argparse.ArgumentParser()
     ap.add_argument("--mode", default=os.environ.get("MODE", "live"),
-                    choices=["live", "dry_run", "check", "pages", "audit", "fixposts", "seofix", "goldcheck"])
+                    choices=["live", "dry_run", "check", "pages", "audit", "fixposts", "seofix", "goldcheck", "goldgate"])
     ap.add_argument("--only", default=os.environ.get("ONLY", "").strip() or None)
     ap.add_argument("--force", action="store_true", default=os.environ.get("FORCE", "").lower() == "true")
     a = ap.parse_args()
@@ -576,6 +611,8 @@ def main():
         sys.exit(check())
     if a.mode == "goldcheck":
         sys.exit(run_goldcheck())
+    if a.mode == "goldgate":
+        sys.exit(run_goldgate())
     if a.mode in ("audit", "fixposts"):
         missing = [k for k in ("WP_USER", "WP_APP_PASSWORD") if not os.environ.get(k)]
         if missing:
