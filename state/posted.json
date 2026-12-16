@@ -1,12 +1,5 @@
 {
  "done": {
-  "2026-12-10:tech-network": {
-   "title": "BSNL New Offers: புதிய டிஜிட்டல் அப்டேட்ஸ்!",
-   "url": "https://nexttamil.in/?p=506",
-   "id": 506,
-   "status": "future",
-   "when": "2026-12-10T00:30:00"
-  },
   "2026-12-10:tech-phones": {
    "title": "Google Maps AI அப்டேட்: வந்தாச்சு அசத்தல் 'Ask Maps' வசதி!",
    "url": "https://nexttamil.in/?p=514",
@@ -749,6 +742,13 @@
    "status": "future",
    "when": "2026-12-15T22:00:00"
   },
+  "2026-12-16:gold-rate": {
+   "title": "இன்றைய தங்கம் விலை சென்னை - Dec 16",
+   "url": "https://nexttamil.in/gold-rate-today-chennai-2026-12-16/",
+   "id": 865,
+   "status": "publish",
+   "when": "publish"
+  },
   "2026-12-16:govt-services": {
    "title": "ஆன்லைன் மேட்ரிமோனி மோசடி: ரூ.8.8 லட்சம் அவுட்!",
    "url": "https://nexttamil.in/?p=841",
@@ -1158,7 +1158,8 @@
   "ஜுவல்லரி மேட்சிங் டிப்ஸ்: டிரெண்டிங் லுக் பெற 5",
   "கேமரா ரகசிய அம்சங்கள்: மாஸ் போட்டோ எடுக்க 5",
   "Avengers Doomsday: மார்வெல் அப்டேட் தெரியுமா?",
-  "தமிழ் நகைச்சுவை கதை: 4 மணி அலாரம்!"
+  "தமிழ் நகைச்சுவை கதை: 4 மணி அலாரம்!",
+  "இன்றைய தங்கம் விலை சென்னை - Dec 16"
  ],
  "seeds": {
   "money-student": [
@@ -1494,7 +1495,14 @@
   ],
   "joke-weekly": [
    "தமிழ் நகைச்சுவை கதை: 4 மணி அலாரம்!"
+  ],
+  "gold-rate": [
+   "இன்றைய தங்கம் விலை சென்னை - Dec 16"
   ]
  },
- "gold_last": null
+ "gold_last": {
+  "date": "2026-12-16",
+  "p22": 11710.0,
+  "silver": 165.0
+ }
 }
