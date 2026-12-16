@@ -1,4 +1,4 @@
-"""Next Tamil daily agent: creates today's 10 posts (9 categories + 1 night extra) and schedules them."""
+"""Next Tamil daily agent: creates today's posts (9 categories + night extra + priority columns) and schedules them."""
 import argparse
 import copy
 import datetime as dt
@@ -16,6 +16,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 STATE_PATH = os.path.join(ROOT, "state", "posted.json")
 OUT_DIR = os.path.join(ROOT, "out")
 RUN_BUDGET_MIN = int(os.environ.get("RUN_BUDGET_MIN") or 60)
+_PENDING = {}       # values that are saved into the state only after the post succeeded (e.g. today's gold rate)
 
 
 # ---------------------------------------------------------------- state
@@ -27,6 +28,7 @@ def load_state():
         s = {}
     for k, v in (("done", {}), ("seen", []), ("titles", []), ("seeds", {}), ("slot_titles", {})):
         s.setdefault(k, v)
+    s.setdefault("gold_last", None)
     return s
 
 
@@ -120,19 +122,25 @@ def expand(data, target):
     return data
 
 
-def write(slot, mode, item, seed, state, today):
-    target = 380 if item else 480
-    floor = 200 if item else 180
+def write(slot, mode, item, seed, state, today, vdata=None):
+    """vdata = VERIFIED DATA text for the priority columns (gold, OTT, jobs). Never produced by the AI."""
+    fixed = mode.get("kind") == "fixed"
+    if fixed:
+        target = int(mode.get("min_words", 250))
+        floor = int(target * 0.7)
+    else:
+        target = 380 if item else 480
+        floor = 200 if item else 180
     prompt = prompts.build(config.CATS[slot["cat"]]["label"], mode, item, seed, state["titles"][-40:],
-                           today.isoformat(), target)
+                           today.isoformat(), target, data=vdata)
     feedback, best = "", None
     for attempt in range(2):
         data = llm.generate_json(prompts.SYSTEM, prompt + feedback)
         if not isinstance(data, dict):
             feedback = "\n\nReturn a single JSON object."
             continue
-        if data.get("skip") and item:
-            print("   AI skipped this story (sensitive)")
+        if data.get("skip") and (item or fixed):
+            print("   AI skipped this story (sensitive or no verified data)")
             return None
         hard, soft = validate(data, floor, source_texts(item))
         if hard:
@@ -158,7 +166,7 @@ def write(slot, mode, item, seed, state, today):
         return None
     data, wc, soft = best
     data = content.fix_fields(data)
-    if wc < target and not item:
+    if wc < target and not item and not fixed:
         data = content.fix_fields(expand(data, target))
     kw = data["focus_keyword"].strip()
     if "title" in soft and len(kw) + len(data["title"]) + 2 <= content.TITLE_MAX:
@@ -168,7 +176,50 @@ def write(slot, mode, item, seed, state, today):
     return data
 
 
+def make_fixed(slot, mode, state, today):
+    """Priority columns. Gold / OTT / jobs need verified data from code; if it is missing nothing is posted."""
+    key = mode["key"]
+    if key == "GOLD":
+        g = sources.gold_chennai(today, state.get("gold_last"))          # raises sources.NotReady when not confirmed
+        for n in g["notes"]:
+            print("   note:", n)
+        print("   verified data:\n      " + g["text"].replace("\n", "\n      "))
+        data = write(slot, mode, None, None, state, today, vdata=g["text"])
+        if data:
+            _PENDING["gold"] = g["meta"]
+            return mode, None, None, data
+        return None
+    if key == "OTT":
+        txt = sources.ott_headlines()
+        if not txt:
+            raise sources.NotReady("not enough OTT headlines found this week")
+        data = write(slot, mode, None, None, state, today, vdata=txt)
+        return (mode, None, None, data) if data else None
+    if key == "JOBS":
+        links = "; ".join("%s %s" % (n, u) for n, u in config.OFFICIAL_JOB_LINKS)
+        for jm in config.JOB_NEWS_MODES:
+            try:
+                items = sources.candidates(jm, set(state["seen"]))
+            except Exception as e:
+                print("   job source failed:", e)
+                continue
+            for it in items:
+                vd = ("NEWS REPORT (NOT official - the notification itself must be checked on the official site):\n%s\n\n"
+                      "OFFICIAL WEBSITES (the only links you may use): %s" % (prompts._fmt_item(it), links))
+                d = write(slot, mode, it, None, state, today, vdata=vd)
+                if d:
+                    return mode, it, None, d
+                state["seen"].append(it["id"])
+        return None
+    if key == "JOKE":
+        data = write(slot, mode, None, None, state, today, vdata=None)
+        return (mode, None, None, data) if data else None
+    return None
+
+
 def make_article(slot, mode, state, today):
+    if mode.get("kind") == "fixed":
+        return make_fixed(slot, mode, state, today)
     attempts = []
     if mode["kind"] in ("news", "trends"):
         try:
@@ -192,11 +243,15 @@ def make_article(slot, mode, state, today):
 
 # ---------------------------------------------------------------- run
 def schedule_times(slots, now, today):
-    """Slot publish times in IST; anything already past is pushed to 'soon' with 20-minute spacing."""
+    """Slot publish times in IST; anything already past is pushed to 'soon' with 20-minute spacing.
+    Priority columns with a fixed_time keep their exact time (they do not push the other posts)."""
     out, earliest = {}, now + dt.timedelta(minutes=4)
     for s in slots:
         h, m = map(int, s["time"].split(":"))
         t = dt.datetime.combine(today, dt.time(h, m), tzinfo=config.IST)
+        if s.get("fixed_time") or s.get("publish_now"):
+            out[s["id"]] = max(t, now + dt.timedelta(minutes=4))
+            continue
         t = max(t, earliest)
         out[s["id"]] = t
         earliest = t + dt.timedelta(minutes=20)
@@ -212,16 +267,22 @@ def active_slots(only=None, today=None):
             continue
         if "days" in s and wd not in s["days"]:
             continue
+        if s.get("own_run") and only != s["id"]:          # e.g. gold-rate runs only from its own workflow
+            continue
         if only and s["id"] != only:
             continue
         slots.append(s)
+    fixed = [s for s in slots if s.get("fixed_time") or s.get("publish_now")]
+    normal = [s for s in slots if s not in fixed]
     limit = os.environ.get("DAILY_LIMIT", "").strip()
-    if limit.isdigit() and int(limit) > 0 and not only:          # e.g. DAILY_LIMIT=10 keeps the 10 core slots
-        keep = sorted(slots, key=lambda s: (s.get("pri", 2), s["time"]))[: int(limit)]
-        slots = [s for s in slots if s in keep]
-    slots = sorted(slots, key=lambda s: config.ORDER.index(s["id"]) if s["id"] in config.ORDER else 99)
-    _spread(slots)
-    return slots
+    if limit.isdigit() and int(limit) > 0 and not only:          # e.g. DAILY_LIMIT=10 keeps the 10 core slots (priority columns are extra)
+        keep = sorted(normal, key=lambda s: (s.get("pri", 2), s["time"]))[: int(limit)]
+        normal = [s for s in normal if s in keep]
+    normal = sorted(normal, key=lambda s: config.ORDER.index(s["id"]) if s["id"] in config.ORDER else 99)
+    _spread(normal)
+    for s in fixed:
+        s["time"] = s.get("fixed_time") or s["time"]
+    return normal + fixed
 
 
 def _spread(slots):
@@ -271,13 +332,28 @@ def check():
     return 0
 
 
+def run_goldcheck():
+    """Show what the gold parser reads from the 3 websites. No WordPress, no Gemini needed."""
+    today = dt.datetime.now(config.IST).date()
+    print("Today (IST):", today)
+    try:
+        g = sources.gold_chennai(today, load_state().get("gold_last"))
+    except sources.NotReady as e:
+        print("NOT READY / NOT CONFIRMED:", e)
+        return 0
+    for n in g["notes"]:
+        print("note:", n)
+    print(g["text"])
+    return 0
+
+
 def run(mode_name, only, force):
     dry = mode_name == "dry_run"
     state = load_state()
     now = dt.datetime.now(config.IST)
     today = now.date()
-    if now.hour >= 20:          # the nightly run (23:00 IST) plans TOMORROW's posts
-        today = today + dt.timedelta(days=1)
+    if now.hour >= 20 and not (only and only in [s["id"] for s in config.SLOTS if s.get("own_run")]):
+        today = today + dt.timedelta(days=1)     # the nightly run (23:00 IST) plans TOMORROW's posts
     slots = active_slots(only, today)
     todo = [s for s in slots if force or dry or ("%s:%s" % (today, s["id"])) not in state["done"]]
     if not todo:
@@ -292,7 +368,7 @@ def run(mode_name, only, force):
         wp.me()
     post_mode = os.environ.get("POST_MODE", "schedule").strip().lower()   # schedule | draft
     os.makedirs(OUT_DIR, exist_ok=True)
-    made, failed = 0, []
+    made, failed, waiting = 0, [], []
     run_start = time.monotonic()
     try:
         from .imagegen import ImageMaker
@@ -313,14 +389,21 @@ def run(mode_name, only, force):
             mode = pick_mode(slot, idx, today)
             print("\n[%d/%d] %s (%s) -> %s" % (n + 1, len(todo), slot["id"], slot["time"], mode["label"]))
             try:
+                _PENDING.clear()
                 res = make_article(slot, mode, state, today)
                 if not res:
                     raise RuntimeError("no usable article produced")
                 m, item, seed, data = res
+                fixed = m.get("kind") == "fixed"
                 title = data["title"].strip()
                 slug = content.clean_slug(data.get("slug"))
+                if m.get("key") == "GOLD":
+                    slug = "gold-rate-today-chennai-%s" % today.isoformat()
                 cat_slug = slot["cat"] if slot["cat"] in config.CATS else config.DEFAULT_CAT
-                srcs = [item] + [{"source": r.get("source"), "link": r.get("link")} for r in item.get("related", []) if r.get("link")] if item else []
+                if fixed:
+                    srcs = []
+                else:
+                    srcs = [item] + [{"source": r.get("source"), "link": r.get("link")} for r in item.get("related", []) if r.get("link")] if item else []
                 related = []
                 if wp:
                     cid = wp.cat_id(cat_slug)
@@ -354,6 +437,8 @@ def run(mode_name, only, force):
                         payload["featured_media"] = media_id
                     if post_mode == "draft":
                         payload["status"] = "draft"
+                    elif slot.get("publish_now"):
+                        payload["status"] = "publish"            # e.g. gold rate: goes live the moment the new rate is confirmed
                     else:
                         payload["status"] = "future"
                         payload["date_gmt"] = times[slot["id"]].astimezone(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%S")
@@ -363,16 +448,25 @@ def run(mode_name, only, force):
                     if "rank_math_focus_keyword" not in (r.get("meta") or {}):
                         print("   NOTE: Rank Math fields NOT saved - the plugin has not registered them for the REST API")
                     state["done"][key] = {"title": title, "url": r.get("link"), "id": r.get("id"), "status": r.get("status"),
-                                          "when": payload.get("date_gmt", "draft")}
+                                          "when": payload.get("date_gmt", payload["status"])}
                     state["titles"].append(title)
                     state["slot_titles"].setdefault(slot["id"], []).append(title)
                     if item:
                         state["seen"].append(item["id"])
                     if seed:
                         state["seeds"].setdefault(m["id"], []).append(seed)
+                    if m.get("key") == "GOLD" and _PENDING.get("gold"):
+                        state["gold_last"] = _PENDING["gold"]
                     save_state(state)
                     print("   %s: %s" % (r.get("status"), r.get("link")))
                 made += 1
+            except sources.NotReady as e:
+                # not an error: the new data is not out / not confirmed yet. The next cron run tries again.
+                print("   NOT READY:", e)
+                if now.hour >= 12 and slot.get("publish_now"):
+                    failed.append(slot["id"])               # still not ready at noon -> make the workflow go red
+                else:
+                    waiting.append(slot["id"])
             except Exception as e:
                 failed.append(slot["id"])
                 print("   FAILED:", e)
@@ -387,7 +481,7 @@ def run(mode_name, only, force):
             save_state(state)
     if dry:
         write_preview()
-    print("\nDone. created=%d failed=%s" % (made, failed or "none"))
+    print("\nDone. created=%d waiting=%s failed=%s" % (made, waiting or "none", failed or "none"))
     return 1 if failed else 0
 
 
@@ -474,12 +568,14 @@ def main():
         pass
     ap = argparse.ArgumentParser()
     ap.add_argument("--mode", default=os.environ.get("MODE", "live"),
-                    choices=["live", "dry_run", "check", "pages", "audit", "fixposts", "seofix"])
+                    choices=["live", "dry_run", "check", "pages", "audit", "fixposts", "seofix", "goldcheck"])
     ap.add_argument("--only", default=os.environ.get("ONLY", "").strip() or None)
     ap.add_argument("--force", action="store_true", default=os.environ.get("FORCE", "").lower() == "true")
     a = ap.parse_args()
     if a.mode == "check":
         sys.exit(check())
+    if a.mode == "goldcheck":
+        sys.exit(run_goldcheck())
     if a.mode in ("audit", "fixposts"):
         missing = [k for k in ("WP_USER", "WP_APP_PASSWORD") if not os.environ.get(k)]
         if missing:
