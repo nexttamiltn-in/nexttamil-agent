@@ -2,6 +2,8 @@
 import os
 from zoneinfo import ZoneInfo
 
+from .prompts import FIXED_COLUMNS
+
 IST = ZoneInfo("Asia/Kolkata")
 SITE_NAME = "Next Tamil"
 SITE_URL = os.environ.get("WP_URL", "https://nexttamil.in").rstrip("/")
@@ -42,6 +44,13 @@ def E(id, label, brief, seeds, health=False, sensitive=False):
     """Evergreen mode: an original, useful article on a sub-topic picked from `seeds`."""
     return {"id": id, "kind": "evergreen", "label": label, "brief": brief, "seeds": seeds,
             "health": health, "sensitive": sensitive}
+
+
+def FX(key):
+    """Priority column (GOLD / OTT / JOBS / JOKE). Text of the brief lives in prompts.FIXED_COLUMNS."""
+    d = dict(FIXED_COLUMNS[key])
+    d.update({"id": "fixed-" + key.lower(), "kind": "fixed", "health": False, "sensitive": False})
+    return d
 
 
 TRENDS = {"id": "trends", "kind": "trends", "label": "Google Trends India - இன்று அதிகம் தேடப்படுவது",
@@ -146,12 +155,35 @@ WELL_SEX = E("well-sex", "Sexual health & wellness education",
               "peer pressure and saying no", "healthy vs unhealthy relationships", "where to get trusted sexual-health help in India",
               "hygiene basics", "how to talk to parents or doctors"], health=True, sensitive=True)
 
+# ---- job news modes (used by the normal Campus slot AND by the priority JOBS column) ----
+JOB_BRIEF = ("Job news. Give post name, vacancies, eligibility and last date ONLY if present in the sources, "
+             "and tell readers to verify on the official website.")
+JOB_TN = N("job-tn", "தமிழ்நாடு வேலைவாய்ப்பு", "Tamil Nadu government job notification OR TNPSC OR TNUSRB OR TN jobs vacancy", "en",
+           when="7d", brief=JOB_BRIEF)
+JOB_TN_TA = N("job-tn-ta", "வேலைவாய்ப்பு அறிவிப்பு", "வேலைவாய்ப்பு அறிவிப்பு தமிழ்நாடு", "ta", when="7d", brief=JOB_BRIEF)
+JOB_NEWS_MODES = [JOB_TN, JOB_TN_TA]
+# official websites handed to the JOBS column (the AI may only use these links)
+OFFICIAL_JOB_LINKS = [("TNPSC", "https://www.tnpsc.gov.in/"), ("TNUSRB", "https://www.tnusrb.tn.gov.in/")]
+
 
 def S(id, cat, time, modes, fallback, core=False, **extra):
     d = {"id": id, "cat": cat, "time": time, "modes": modes, "fallback": fallback, "core": core}
     d.update(extra)
     return d
 
+
+# ======================= PRIORITY COLUMNS (added 15 Dec 2026) =======================
+# fixed_time : publish at exactly this IST time (the other posts are spread between START_TIME and END_TIME)
+# own_run    : NOT part of the nightly plan; runs only via ONLY=<slot id> (gold.yml workflow)
+# publish_now: publish immediately (status=publish) instead of scheduling
+# days       : weekdays (Mon=0 ... Sun=6) on which the slot is active
+GOLD_MODE, OTT_MODE, JOBS_MODE, JOKE_MODE = FX("GOLD"), FX("OTT"), FX("JOBS"), FX("JOKE")
+FIXED_SLOTS = [
+    S("gold-rate", "money-talks", "09:40", [GOLD_MODE], GOLD_MODE, core=True, own_run=True, publish_now=True),
+    S("ott-weekly", "buzz", "07:30", [OTT_MODE], OTT_MODE, days=[4], fixed_time="07:30"),            # Friday
+    S("jobs-fixed", "campus", "08:15", [JOBS_MODE], JOBS_MODE, days=[0, 3], fixed_time="08:15"),      # Monday, Thursday
+    S("joke-weekly", "trending", "20:00", [JOKE_MODE], JOKE_MODE, days=[2, 5], fixed_time="20:00"),   # Wednesday, Saturday
+]
 
 # ======================= the daily plan: 20 posts, IST publish times =======================
 # Each slot rotates through its modes day by day, so every topic appears several times a week.
@@ -172,10 +204,7 @@ SLOTS = [
         N("net-recharge-ta", "ரீசார்ஜ் பிளான் அப்டேட்", "ரீசார்ஜ் பிளான் OR ஜியோ OR ஏர்டெல் OR BSNL", "ta", when="3d"),
         NETWORK_TIPS], NETWORK_TIPS),
     S("campus-jobs", "campus", "09:30", [
-        N("job-tn", "தமிழ்நாடு வேலைவாய்ப்பு", "Tamil Nadu government job notification OR TNPSC OR TNUSRB OR TN jobs vacancy", "en", when="7d",
-          brief="Job news. Give post name, vacancies, eligibility and last date ONLY if present in the sources, and tell readers to verify on the official website."),
-        N("job-tn-ta", "வேலைவாய்ப்பு அறிவிப்பு", "வேலைவாய்ப்பு அறிவிப்பு தமிழ்நாடு", "ta", when="7d",
-          brief="Job news. Give post name, vacancies, eligibility and last date ONLY if present in the sources, and tell readers to verify on the official website."),
+        JOB_TN, JOB_TN_TA,
         JOB_APPLY,
         N("campus-news", "தேர்வு, ரிசல்ட், ஸ்காலர்ஷிப்", "exam result OR TNPSC OR NEET OR JEE OR scholarship India", "en", when="5d"),
         CAMPUS_STUDY, CAMPUS_REL], JOB_APPLY, core=True),
@@ -244,7 +273,7 @@ SLOTS = [
         NEXT_AMAZING], NEXT_AMAZING),
     # night extra. Set ENABLE_WELLNESS=false to switch it off (recommended until AdSense is approved)
     S("wellness", "decoded", "23:00", [WELL_SEX], WELL_SEX, core=True, optional_env="ENABLE_WELLNESS"),
-]
+] + FIXED_SLOTS
 
 
 # ---- posting window: the day's posts are spread evenly between these IST times (override with GitHub variables) ----
@@ -256,4 +285,4 @@ ORDER = ["world-weird", "next-invent", "game-tricks", "home-gadgets", "tech-netw
          "play-sports", "bike-car", "fashion", "mobile-tricks", "trend-2", "wellness"]
 # Posts on these modes get a "confirm on the official website" note (jobs, loans, government services)
 OFFICIAL_MODES = {JOB_APPLY["id"], LOAN_GUIDE["id"], GOV_SERVICES["id"], "job-tn", "job-tn-ta", "bank-news",
-                  "govt-update", "govt-update-ta"}
+                  "govt-update", "govt-update-ta", JOBS_MODE["id"]}
