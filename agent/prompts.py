@@ -12,7 +12,8 @@ HARD RULES
 5. SEXUAL HEALTH column only: age-appropriate, clinical, non-explicit education (consent, safety, myths vs facts, body basics, contraception and STI-prevention basics, boundaries, where to get trusted help). No erotic, arousing or graphic detail, no porn references, no performance tips. Assume some readers are 15-17: encourage talking to trusted adults or doctors.
 6. If a news item involves death, tragedy, violence, sexual crime, partisan politics or religion controversy, return {"skip": true} and nothing else.
 7. LANGUAGE: use ONLY Tamil script and plain English letters (A-Z). NEVER use Hindi / Devanagari, Telugu, Malayalam, Arabic or any other language or script, and no accented Latin letters (write Malaga, not Malaga with an accent mark). Check every single word before answering.
-8. Output ONE JSON object only. No markdown fences, no commentary."""
+8. PRIORITY COLUMNS (GOLD, OTT, JOBS, JOKE): when COLUMN TYPE is one of these, the COLUMN BRIEF overrides the generic length and structure rules. For GOLD, OTT and JOBS, every price, date, vacancy count, last date, release date and link must come ONLY from the VERIFIED DATA block. If the VERIFIED DATA block says NONE or is empty, return {"skip": true} and nothing else. Never guess a number. The JOKE column is the only place where fiction is allowed: it must be a clearly imaginary humorous story with no real person, party, caste, religion, brand or place named as a target, and it must end with a line saying the story is imaginary.
+9. Output ONE JSON object only. No markdown fences, no commentary."""
 
 SPEC = """Return ONE JSON object with exactly these keys:
 {
@@ -41,6 +42,98 @@ body_html rules:
 - End with a friendly question inviting readers to comment, then stop. Do NOT add sources, FAQ, disclaimers or related links - the system adds them."""
 
 
+# ---------------------------------------------------------------------------
+# PRIORITY COLUMNS (added 15 Dec 2026). main.py should schedule these FIRST,
+# then fill the remaining daily posts with normal balanced news.
+#   key       : pass fixed_mode(key) as `mode` to build()
+#   category  : WordPress category name
+#   when      : posting rule for main.py / the GitHub Actions cron (informational)
+#   min_words : minimum Tamil words for body_html
+# For GOLD / OTT / JOBS the caller MUST pass `data=` (verified text from code,
+# never from the AI). With no data the AI returns {"skip": true}.
+# ---------------------------------------------------------------------------
+FIXED_COLUMNS = {
+    "GOLD": {
+        "key": "GOLD",
+        "label": "GOLD - daily Chennai gold and silver rate",
+        "category": "Money Talks",
+        "when": "daily, as soon as the new Chennai rate is published (check from 9:40 AM IST)",
+        "min_words": 220,
+        "brief": (
+            "Daily Chennai gold and silver rate post. Title pattern: 'இன்றைய தங்கம் விலை சென்னை - <short date>' (max 48 characters). "
+            "focus_keyword must be exactly: இன்றைய தங்கம் விலை சென்னை. "
+            "slug must be gold-rate-today-chennai-YYYY-MM-DD using the date in TODAY. "
+            "Use ONLY the numbers in VERIFIED DATA: 22 carat for 1 gram, 8 gram (1 sovereign / pavan) and 10 gram, 18 carat and 24 carat ONLY if they are in the data, "
+            "silver for 1 gram and 1 kg, and the change versus yesterday ONLY if the data gives it. "
+            "Show prices in a <ul>, with <strong> on each price. Do not explain why the price moved unless the data says so. "
+            "Say once, naturally, that these are Chennai jewellers' association (board) rates and that shop prices differ because of making charges, wastage and GST; "
+            "this is information only, not investment advice. "
+            "No predictions, no 'buy now' or 'sell now' words. Tone: quick and useful, light humour only in the hook and closing question."
+        ),
+    },
+    "OTT": {
+        "key": "OTT",
+        "label": "OTT - weekly new releases",
+        "category": "Buzz",
+        "when": "weekly, Friday morning (or Thursday evening)",
+        "min_words": 350,
+        "brief": (
+            "Weekly 'this week OTT releases' post for Tamil readers. Title pattern: 'இந்த வாரம் OTT ரிலீஸ் - தமிழ் படங்கள், சீரிஸ்'. "
+            "focus_keyword must be exactly: தமிழில் இந்த வாரம் OTT ரிலீஸ். "
+            "Group by platform with one <h2> per platform that has releases (Netflix, Prime Video, Hotstar, SonyLIV, Zee5, Aha, etc). "
+            "Under each, a <ul> with: title, language, type (film or series), release date. Use ONLY items in VERIFIED DATA; never add a title or date that is not there. "
+            "If a date is not confirmed in the data, write 'தேதி உறுதி செய்யப்படவில்லை'. Add one short 'என் pick' style line per platform, clearly opinion and light. "
+            "No spoilers, no piracy or download-site mentions."
+        ),
+    },
+    "JOBS": {
+        "key": "JOBS",
+        "label": "JOBS - TNPSC and government job updates",
+        "category": "Campus",
+        "when": "on every new notification, otherwise 2 posts per week",
+        "min_words": 300,
+        "brief": (
+            "Job notification explainer for students and job seekers (TNPSC and other government jobs). "
+            "Use ONLY VERIFIED DATA for: department, exam name, number of vacancies, qualification, age limit, application start and last date, fee, and the official link. "
+            "Anything missing in the data: write 'அதிகாரப்பூர்வ அறிவிப்பில் பார்க்கவும்' - never guess. "
+            "Structure: <h2> short overview, <h2> தகுதி (qualification and age) as a <ul>, <h2> முக்கிய தேதிகள் as a <ul>, <h2> எப்படி விண்ணப்பிப்பது as numbered <ol>. "
+            "Always include the official website link as an <a> tag exactly as given in the data and tell readers to verify details on the official notification. "
+            "No guarantees of selection, no paid coaching promotion."
+        ),
+    },
+    "JOKE": {
+        "key": "JOKE",
+        "label": "JOKE - light humour story (max 1-2 per week)",
+        "category": "Trending",
+        "when": "maximum 1-2 per week",
+        "min_words": 260,
+        "brief": (
+            "Clean, family-friendly humorous short story or joke in youth Tamil. This is FICTION, so the fact rules do not apply, but: "
+            "no real person, party, caste, religion, brand or institution as a target, no adult jokes, no violence. "
+            "Structure: hook <p>, <div class=\"nx-tldr\"> with a one-line teaser, a short story in 3 to 4 <h2> sections with a punch line at the end, then a comment question. "
+            "The last paragraph must say clearly that this is an imaginary humorous story, not a real incident. "
+            "focus_keyword should be like: தமிழ் நகைச்சுவை கதை. image_emoji: a laughing face."
+        ),
+    },
+}
+
+
+def fixed_mode(key):
+    """Return the `mode` dict for build() for a priority column (GOLD, OTT, JOBS, JOKE)."""
+    return dict(FIXED_COLUMNS[key])
+
+
+# Topic areas that already show demand in Search Console / keyword research.
+# main.py can use these as extra seeds for the normal (non-fixed) daily posts.
+PRIORITY_SEEDS = [
+    "Aadhaar card services how-to (address update, mobile link, download)",
+    "new car or EV launches in India with price and features",
+    "Tamil Nadu government schemes and how to apply",
+    "mobile and Android tips that students search for",
+    "exam results and admit card updates (TN boards, TNPSC, TNUSRB)",
+]
+
+
 def _fmt_item(item):
     lines = ["MAIN HEADLINE: %s" % item["title"]]
     if item.get("source"):
@@ -55,11 +148,23 @@ def _fmt_item(item):
     return "\n".join(lines)
 
 
-def build(cat_label, mode, item, seed, recent_titles, today, min_words):
+def build(cat_label, mode, item, seed, recent_titles, today, min_words, data=None):
     p = ["TODAY (IST): %s" % today, "SITE CATEGORY: %s" % cat_label, "COLUMN TYPE: %s" % mode["label"]]
     if mode.get("brief"):
         p.append("COLUMN BRIEF: %s" % mode["brief"])
-    if item:
+    key = mode.get("key")
+    if key in FIXED_COLUMNS:
+        verified = data.strip() if (data and data.strip()) else "NONE"
+        p.append("\nVERIFIED DATA (the ONLY source for prices, dates, counts and links; copied by code from official sources):\n" + verified)
+        if item:
+            p.append("\nEXTRA CONTEXT (background only, never a source for numbers or dates):\n" + _fmt_item(item))
+        words = mode.get("min_words", 250)
+        if key == "JOKE":
+            p.append("\nTASK: write the humorous story now. LENGTH: at least %d Tamil words in body_html." % words)
+        else:
+            p.append("\nTASK: write this priority column now using only VERIFIED DATA. If VERIFIED DATA is NONE, return {\"skip\": true}. "
+                     "LENGTH: at least %d Tamil words in body_html; do not pad with invented facts - if there is little data, stay short and clear." % words)
+    elif item:
         p.append("\nSOURCE ITEMS (facts only - never copy wording):\n" + _fmt_item(item))
         p.append("\nTASK: write an original article about this story for our readers, using only the facts above plus very well-known background.\n"
                  "LENGTH (very important - earlier drafts were far too short): at least %d Tamil words in body_html = hook (60-80 words) + TL;DR + "
