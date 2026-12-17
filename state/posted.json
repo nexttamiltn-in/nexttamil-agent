@@ -1,12 +1,5 @@
 {
  "done": {
-  "2026-12-11:trend-1": {
-   "title": "Mark Zuckerberg சர்ச்சை மற்றும் WhatsApp புதிய வசதிகள்",
-   "url": "https://nexttamil.in/?p=562",
-   "id": 562,
-   "status": "future",
-   "when": "2026-12-11T01:45:00"
-  },
   "2026-12-11:trend-2": {
    "title": "யுரோப்பா லீக் கொண்டாட்டம்: மிலனில் சண்டர்லேண்ட் செய்த மேஜிக்!",
    "url": "https://nexttamil.in/?p=588",
@@ -749,6 +742,13 @@
    "status": "future",
    "when": "2026-12-16T22:00:00"
   },
+  "2026-12-17:gold-rate": {
+   "title": "இன்றைய தங்கம் விலை சென்னை - 17 Dec",
+   "url": "https://nexttamil.in/gold-rate-today-chennai-2026-12-17/",
+   "id": 918,
+   "status": "publish",
+   "when": "publish"
+  },
   "2026-12-17:govt-services": {
    "title": "ரேஷன் கார்டு பெயர் சேர்க்க ஈஸி டிப்ஸ் 2026",
    "url": "https://nexttamil.in/?p=900",
@@ -1191,7 +1191,8 @@
   "Indian Car of the Year 2027: வின்னர்ஸ் லிஸ்ட்!",
   "Casual shirt styling: செம்ம கெத்தா மாற 5 டிப்ஸ்!",
   "Wi-Fi எப்படி வேலை செய்கிறது?",
-  "Mumbai temperature: மும்பையில் திடீர் குளிர்!"
+  "Mumbai temperature: மும்பையில் திடீர் குளிர்!",
+  "இன்றைய தங்கம் விலை சென்னை - 17 Dec"
  ],
  "seeds": {
   "money-student": [
@@ -1557,15 +1558,16 @@
    "தமிழ் நகைச்சுவை கதை: 4 மணி அலாரம்!"
   ],
   "gold-rate": [
-   "இன்றைய தங்கம் விலை சென்னை - Dec 16"
+   "இன்றைய தங்கம் விலை சென்னை - Dec 16",
+   "இன்றைய தங்கம் விலை சென்னை - 17 Dec"
   ],
   "jobs-fixed": [
    "TNRD வேலைவாய்ப்பு 2026: 1999 காலியிடங்கள்!"
   ]
  },
  "gold_last": {
-  "date": "2026-12-16",
-  "p22": 11710.0,
+  "date": "2026-12-17",
+  "p22": 11700.0,
   "silver": 165.0
  }
 }
