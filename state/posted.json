@@ -1,12 +1,5 @@
 {
  "done": {
-  "2026-12-12:trend-1": {
-   "title": "Meteor Shower 2026: வானில் எரிகல் மழை! எப்போது பார்க்கலாம்?",
-   "url": "https://nexttamil.in/?p=610",
-   "id": 610,
-   "status": "future",
-   "when": "2026-12-12T01:45:00"
-  },
   "2026-12-12:trend-2": {
    "title": "Everton vs Arsenal Women Match Details",
    "url": "https://nexttamil.in/?p=636",
@@ -756,6 +749,13 @@
    "status": "future",
    "when": "2026-12-18T15:30:00"
   },
+  "2026-12-18:gold-rate": {
+   "title": "இன்றைய தங்கம் விலை சென்னை - 18 Dec",
+   "url": "https://nexttamil.in/gold-rate-today-chennai-2026-12-18/",
+   "id": 967,
+   "status": "publish",
+   "when": "publish"
+  },
   "2026-12-18:govt-services": {
    "title": "அடையாள ஆவணங்கள் முழு லிஸ்ட் 2026",
    "url": "https://nexttamil.in/?p=948",
@@ -1222,7 +1222,8 @@
   "சீட் பெல்ட் மற்றும் ஹெல்மெட் பாதுகாப்பு டிப்ஸ்",
   "சஸ்டைனபிள் டிசைன் அவார்டு: CCS மாணவர் சாதனை!",
   "Google Maps சீக்ரெட்ஸ்: யாருக்கும் தெரியாத",
-  "Patrick Stewart ட்ரெண்டிங் ஏன்?"
+  "Patrick Stewart ட்ரெண்டிங் ஏன்?",
+  "இன்றைய தங்கம் விலை சென்னை - 18 Dec"
  ],
  "seeds": {
   "money-student": [
@@ -1614,15 +1615,16 @@
   ],
   "gold-rate": [
    "இன்றைய தங்கம் விலை சென்னை - Dec 16",
-   "இன்றைய தங்கம் விலை சென்னை - 17 Dec"
+   "இன்றைய தங்கம் விலை சென்னை - 17 Dec",
+   "இன்றைய தங்கம் விலை சென்னை - 18 Dec"
   ],
   "jobs-fixed": [
    "TNRD வேலைவாய்ப்பு 2026: 1999 காலியிடங்கள்!"
   ]
  },
  "gold_last": {
-  "date": "2026-12-17",
-  "p22": 11700.0,
+  "date": "2026-12-18",
+  "p22": 11675.0,
   "silver": 165.0
  }
 }
