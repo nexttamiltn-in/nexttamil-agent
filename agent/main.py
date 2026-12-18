@@ -16,6 +16,9 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 STATE_PATH = os.path.join(ROOT, "state", "posted.json")
 OUT_DIR = os.path.join(ROOT, "out")
 RUN_BUDGET_MIN = int(os.environ.get("RUN_BUDGET_MIN") or 60)
+# SEO UPDATE 18 Dec 2026: the weekly OTT post always uses this ONE url and is UPDATED every Friday.
+# To keep an old page's ranking, set the GitHub variable OTT_SLUG to that page's slug.
+OTT_SLUG = os.environ.get("OTT_SLUG") or "ott-releases-this-week-tamil"
 _PENDING = {}       # values that are saved into the state only after the post succeeded (e.g. today's gold rate)
 
 
@@ -434,6 +437,8 @@ def run(mode_name, only, force):
                 slug = content.clean_slug(data.get("slug"))
                 if m.get("key") == "GOLD":
                     slug = "gold-rate-today-chennai-%s" % today.isoformat()
+                elif m.get("key") == "OTT":                      # SEO UPDATE: one permanent weekly URL
+                    slug = OTT_SLUG
                 cat_slug = slot["cat"] if slot["cat"] in config.CATS else config.DEFAULT_CAT
                 if fixed:
                     srcs = []
@@ -477,7 +482,16 @@ def run(mode_name, only, force):
                     else:
                         payload["status"] = "future"
                         payload["date_gmt"] = times[slot["id"]].astimezone(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%S")
-                    r = wp.create_post(payload)
+                    r = None                                     # SEO UPDATE: the weekly OTT page is UPDATED instead of making a new one
+                    if m.get("key") == "OTT" and post_mode != "draft":
+                        kind_, old_ = wp.find_by_slug(slug)
+                        if kind_ == "posts" and old_:
+                            payload["status"] = "publish"
+                            payload.pop("date_gmt", None)
+                            r = wp.update_item("posts", old_["id"], payload)
+                            print("   updated the permanent OTT page (same URL)")
+                    if r is None:
+                        r = wp.create_post(payload)
                     if "nx_focus_keyword" not in (r.get("meta") or {}):
                         print("   NOTE: focus keyword NOT saved - install/activate the NextTamil Bridge plugin v1.1 (Plugins page)")
                     if "rank_math_focus_keyword" not in (r.get("meta") or {}):
