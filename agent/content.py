@@ -137,6 +137,8 @@ def _script(ch):
     o = ord(ch)
     if 0x0B80 <= o <= 0x0BFF:
         return "ta"
+    if 0x2100 <= o <= 0x214F:
+        return None             # SEO UPDATE: letterlike symbols (e.g. the info sign) are icons, not foreign words
     if ch.isascii() and ch.isalpha():
         return "en"
     if ch.isalpha():
