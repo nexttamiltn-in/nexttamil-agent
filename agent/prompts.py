@@ -39,7 +39,13 @@ body_html rules:
 - Include a fun section such as 'Quick fun fact' or 'Mini quiz' and 2-3 witty Tamil-English lines.
 - For how-to / tips give exact numbered steps. For recipes give an ingredients <ul> and numbered steps <ol>.
 - Mention the focus keyword naturally 4-7 times in total (about 1%).
-- End with a friendly question inviting readers to comment, then stop. Do NOT add sources, FAQ, disclaimers or related links - the system adds them."""
+- End with a friendly question inviting readers to comment, then stop. Do NOT add sources, FAQ, disclaimers or related links - the system adds them.
+
+SEO EXTRA RULES (added Dec 2026 from Search Console data - these ADD to the rules above):
+- TITLE: keep the focus keyword first. When it is true and still fits the length limit, add a number (e.g. '5 வழிகள்') or the year for topics that change every year (schemes, jobs, OTT, prices, exam dates). Never promise something the article does not give.
+- META DESCRIPTION: the first words must answer the reader's search (the key fact, the number of steps, or the result), not an introduction. Do NOT start with 'இந்த கட்டுரையில்' or 'இந்த பதிவில்'.
+- HOW-TO / QUESTION topics (Aadhaar, PAN, certificates, government schemes, tech how-tos): the nx-tldr line must answer the question directly in 1-2 lines; one <h2> must be the exact question a reader would Google (in Tamil); use a numbered <ol> for any process; mention documents, time or fees ONLY if they are well-established, otherwise tell readers to check the official website.
+- Put the most useful fact in the first 100 words and keep every paragraph to 1-3 sentences."""
 
 
 # ---------------------------------------------------------------------------
@@ -60,8 +66,12 @@ FIXED_COLUMNS = {
         "when": "daily, as soon as the new Chennai rate is published (check from 9:40 AM IST)",
         "min_words": 220,
         "brief": (
-            "Daily Chennai gold and silver rate post. Title pattern: 'இன்றைய தங்கம் விலை சென்னை - <short date>' (max 48 characters). "
-            "focus_keyword must be exactly: இன்றைய தங்கம் விலை சென்னை. "
+            # SEO UPDATE 18 Dec 2026: English keyword has ~1.5M monthly searches (KD 0) vs almost none for the Tamil+Chennai phrase.
+            "Daily Chennai gold and silver rate post. Title pattern: 'Gold Rate Today Chennai: தங்கம் விலை (<day> <Mon>)', "
+            "for example 'Gold Rate Today Chennai: தங்கம் விலை (18 Dec)'. The day and month come from TODAY. Keep the title within 48 characters. "
+            "focus_keyword must be exactly: Gold Rate Today Chennai. "
+            "The hook paragraph must contain 'Gold Rate Today Chennai'. Use the Tamil phrase 'இன்றைய தங்கம் விலை சென்னை' naturally 2-3 times in the body as well. "
+            "The meta_description must start with 'Gold Rate Today Chennai' and include the 22 carat 1 gram price from VERIFIED DATA and the date. "
             "slug must be gold-rate-today-chennai-YYYY-MM-DD using the date in TODAY. "
             "Use ONLY the numbers in VERIFIED DATA: 22 carat for 1 gram, 8 gram (1 sovereign / pavan) and 10 gram, 18 carat and 24 carat ONLY if they are in the data, "
             "silver for 1 gram and 1 kg, and the change versus yesterday ONLY if the data gives it. "
@@ -83,7 +93,13 @@ FIXED_COLUMNS = {
             "Group by platform with one <h2> per platform that has releases (Netflix, Prime Video, Hotstar, SonyLIV, Zee5, Aha, etc). "
             "Under each, a <ul> with: title, language, type (film or series), release date. Use ONLY items in VERIFIED DATA; never add a title or date that is not there. "
             "If a date is not confirmed in the data, write 'தேதி உறுதி செய்யப்படவில்லை'. Add one short 'என் pick' style line per platform, clearly opinion and light. "
-            "No spoilers, no piracy or download-site mentions."
+            "No spoilers, no piracy or download-site mentions. "
+            # SEO UPDATE 18 Dec 2026: the weekly post now keeps ONE permanent URL that is updated every week.
+            "SEO: this post is REUSED every week at the SAME URL, so write it as the current edition. "
+            "The title must start with the focus keyword and end with the month and year taken from TODAY in the form '(Dec 2026)', "
+            "staying within 48 characters (shorten the rest if needed). "
+            "The hook paragraph must contain 'புதுப்பிக்கப்பட்டது: ' followed by the date from TODAY. "
+            "Never write 'last week' or refer to an earlier edition."
         ),
     },
     "JOBS": {
