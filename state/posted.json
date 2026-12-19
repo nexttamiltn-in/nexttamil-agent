@@ -1,12 +1,5 @@
 {
  "done": {
-  "2026-12-13:world-weird": {
-   "title": "Mitchell Starc Perth Test: மைதானத்தில் நடந்த சம்பவம்!",
-   "url": "https://nexttamil.in/?p=651",
-   "id": 651,
-   "status": "future",
-   "when": "2026-12-12T19:30:00"
-  },
   "2026-12-14:bike-car": {
    "title": "MT Thunder 4 SV ஹெல்மெட் ரிவ்யூ",
    "url": "https://nexttamil.in/?p=735",
@@ -749,6 +742,13 @@
    "status": "future",
    "when": "2026-12-18T22:00:00"
   },
+  "2026-12-19:gold-rate": {
+   "title": "Gold Rate Today Chennai: தங்கம் விலை (19 Dec)",
+   "url": "https://nexttamil.in/gold-rate-today-chennai-2026-12-19/",
+   "id": 1044,
+   "status": "publish",
+   "when": "publish"
+  },
   "2026-12-19:govt-services": {
    "title": "Aadhaar கார்டு அப்டேட்: என்ன செய்யணும்?",
    "url": "https://nexttamil.in/?p=1023",
@@ -1256,7 +1256,8 @@
   "தமிழ் நகைச்சுவை கதை: ஸ்மார்ட் பாட்டியும்",
   "Logo design செய்வது எப்படி? 5 ஈஸி டிப்ஸ் 2026!",
   "நிலநடுக்கம் ஏற்பட காரணம் என்ன? 5 முக்கிய",
-  "Anya Taylor-Joy: ஹாலிவுட் ராணியின் மேஜிக் லுக்!"
+  "Anya Taylor-Joy: ஹாலிவுட் ராணியின் மேஜிக் லுக்!",
+  "Gold Rate Today Chennai: தங்கம் விலை (19 Dec)"
  ],
  "seeds": {
   "money-student": [
@@ -1675,15 +1676,16 @@
   "gold-rate": [
    "இன்றைய தங்கம் விலை சென்னை - Dec 16",
    "இன்றைய தங்கம் விலை சென்னை - 17 Dec",
-   "இன்றைய தங்கம் விலை சென்னை - 18 Dec"
+   "இன்றைய தங்கம் விலை சென்னை - 18 Dec",
+   "Gold Rate Today Chennai: தங்கம் விலை (19 Dec)"
   ],
   "jobs-fixed": [
    "TNRD வேலைவாய்ப்பு 2026: 1999 காலியிடங்கள்!"
   ]
  },
  "gold_last": {
-  "date": "2026-12-18",
-  "p22": 11675.0,
+  "date": "2026-12-19",
+  "p22": 11685.0,
   "silver": 165.0
  }
 }
