@@ -1,12 +1,5 @@
 {
  "done": {
-  "2026-12-16:buzz-movies": {
-   "title": "சினிமா இசைக்கருவிகள்: பாடல்களில் ஒளிந்திருக்கும்",
-   "url": "https://nexttamil.in/?p=839",
-   "id": 839,
-   "status": "future",
-   "when": "2026-12-16T09:15:00"
-  },
   "2026-12-16:buzz-tv": {
    "title": "இந்த வார OTT ரிலீஸ்: எதெல்லாம் மாஸ்? 2026",
    "url": "https://nexttamil.in/?p=831",
@@ -749,6 +742,13 @@
    "status": "future",
    "when": "2026-12-20T22:00:00"
   },
+  "2026-12-21:gold-rate": {
+   "title": "Gold Rate Today Chennai: தங்கம் விலை (21 Dec)",
+   "url": "https://nexttamil.in/gold-rate-today-chennai-2026-12-21/",
+   "id": 1147,
+   "status": "publish",
+   "when": "publish"
+  },
   "2026-12-21:govt-services": {
    "title": "டிஜிகேக்கர் ஆப் பயன்படுத்துவது எப்படி? 5 வழி",
    "url": "https://nexttamil.in/?p=1128",
@@ -1318,7 +1318,8 @@
   "மழைக்கால கார் ஓட்டுவது எப்படி 5 டிப்ஸ்",
   "முடி திருத்தம்: 5 ஈஸி ஹேர் ஸ்டைல்ஸ்",
   "UPI எப்படி வேலை செய்யுது?",
-  "Bigg Boss 20 கிராண்ட் பினாலே அப்டேட்"
+  "Bigg Boss 20 கிராண்ட் பினாலே அப்டேட்",
+  "Gold Rate Today Chennai: தங்கம் விலை (21 Dec)"
  ],
  "seeds": {
   "money-student": [
@@ -1795,7 +1796,8 @@
    "இன்றைய தங்கம் விலை சென்னை - Dec 16",
    "இன்றைய தங்கம் விலை சென்னை - 17 Dec",
    "இன்றைய தங்கம் விலை சென்னை - 18 Dec",
-   "Gold Rate Today Chennai: தங்கம் விலை (19 Dec)"
+   "Gold Rate Today Chennai: தங்கம் விலை (19 Dec)",
+   "Gold Rate Today Chennai: தங்கம் விலை (21 Dec)"
   ],
   "jobs-fixed": [
    "TNRD வேலைவாய்ப்பு 2026: 1999 காலியிடங்கள்!",
@@ -1803,8 +1805,8 @@
   ]
  },
  "gold_last": {
-  "date": "2026-12-19",
-  "p22": 11685.0,
+  "date": "2026-12-21",
+  "p22": 11645.0,
   "silver": 165.0
  }
 }
