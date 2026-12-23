@@ -2,13 +2,10 @@ name: Next Tamil daily posts
 
 on:
   schedule:
-    - cron: "30 17 * * *"        # 23:00 IST every night - creates & schedules TOMORROW's posts
-    # ---- gold + silver rate: starts checking at 9:40 IST, retries until the new Chennai rate is confirmed ----
-    - cron: "10 4 * * *"         # 09:40 IST
-    - cron: "40 4 * * *"         # 10:10 IST
-    - cron: "10 5 * * *"         # 10:40 IST
-    - cron: "40 5 * * *"         # 11:10 IST
-    - cron: "10 6 * * *"         # 11:40 IST
+    - cron: "30 17 * * *"            # 23:00 IST every night - creates & schedules TOMORROW's posts
+    # ---- gold + silver rate: 9:40 to 10:50 IST, never published at or after 11:00 ----
+    - cron: "10,25,40,55 4 * * *"    # 09:40, 09:55, 10:10, 10:25 IST
+    - cron: "10,20 5 * * *"          # 10:40, 10:50 IST
   workflow_dispatch:
     inputs:
       mode:
@@ -17,7 +14,7 @@ on:
         options: [live, dry_run, check, pages, audit, fixposts, seofix, goldcheck]
         default: live
       only:
-        description: "Only this slot id (e.g. trending, buzz, wellness, gold-rate) - optional"
+        description: "Only this slot id (e.g. trend-1, buzz-movies, buzz-tv, wellness, gold-rate) - optional"
         required: false
         default: ""
       force:
@@ -79,6 +76,7 @@ jobs:
           RUN_BUDGET_MIN: ${{ vars.RUN_BUDGET_MIN }}
           GOLD_STRICT_GR: ${{ vars.GOLD_STRICT_GR }}
           GOLD_GR_TOLERANCE: ${{ vars.GOLD_GR_TOLERANCE }}
+          OTT_SLUG: ${{ vars.OTT_SLUG }}
           MODE: ${{ github.event.inputs.mode || 'live' }}
           ONLY: ${{ github.event.inputs.only || (env.IS_GOLD_CRON == 'true' && 'gold-rate') || '' }}
           FORCE: ${{ github.event.inputs.force }}
