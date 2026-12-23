@@ -21,6 +21,15 @@ RUN_BUDGET_MIN = int(os.environ.get("RUN_BUDGET_MIN") or 60)
 OTT_SLUG = os.environ.get("OTT_SLUG") or "ott-releases-this-week-tamil"
 _PENDING = {}       # values that are saved into the state only after the post succeeded (e.g. today's gold rate)
 
+# Gold rate window (IST): published only from 9:40 until before 11:00. Outside it, no gold post.
+GOLD_START = (9, 40)
+GOLD_CUTOFF = (11, 0)
+
+
+def _in_gold_window():
+    now = dt.datetime.now(config.IST)
+    return GOLD_START <= (now.hour, now.minute) < GOLD_CUTOFF
+
 
 # ---------------------------------------------------------------- state
 def load_state():
@@ -351,8 +360,8 @@ def run_goldcheck():
 
 
 def _late(now):
-    """The last gold check of the day is at 11:40 IST. From 11:30 on, 'not ready' is reported as a failure (red workflow)."""
-    return now.hour * 60 + now.minute >= 11 * 60 + 30
+    """From 10:50 IST, 'not ready' is reported as a failure (red workflow)."""
+    return (now.hour, now.minute) >= (10, 50)
 
 
 def run_goldgate():
@@ -368,6 +377,10 @@ def run_goldgate():
                 f.write("go=%s\n" % v)
     if "%s:gold-rate" % today in state["done"]:
         print("Gold post for %s is already published - nothing to do." % today)
+        out("false")
+        return 0
+    if not _in_gold_window():
+        print("Outside the 9:40-11:00 IST window - no gold post now.")
         out("false")
         return 0
     try:
@@ -426,6 +439,9 @@ def run(mode_name, only, force):
             idx = config.SLOTS.index(slot)
             mode = pick_mode(slot, idx, today)
             print("\n[%d/%d] %s (%s) -> %s" % (n + 1, len(todo), slot["id"], slot["time"], mode["label"]))
+            if mode.get("key") == "GOLD" and not dry and not _in_gold_window():
+                print("   SKIPPED: outside the 9:40-11:00 IST window")
+                continue
             try:
                 _PENDING.clear()
                 res = make_article(slot, mode, state, today)
@@ -466,6 +482,10 @@ def run(mode_name, only, force):
                             f.write(img)
                     print("   preview saved:", title)
                 else:
+                    # writing may have run past 11:00, so check again just before publishing
+                    if m.get("key") == "GOLD" and not _in_gold_window():
+                        print("   SKIPPED: article was ready only after 11:00 IST")
+                        continue
                     media_id = wp.upload(img, "%s.jpg" % slug, title, title) if img else None
                     payload = {"title": title, "slug": slug, "content": html_final, "excerpt": data["excerpt"].strip(),
                                "categories": [wp.cat_id(cat_slug)], "tags": wp.tag_ids((data.get("tags") or [])[:5]),
