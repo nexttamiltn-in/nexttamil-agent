@@ -5,6 +5,7 @@ import datetime as dt
 import json
 import os
 import random
+import re
 import sys
 import time
 import traceback
@@ -239,6 +240,9 @@ def make_article(slot, mode, state, today):
         except Exception as e:
             print("   source fetch failed:", e)
             items = []
+        ipo = re.compile(r"(?<![a-z])ipos?(?![a-z])", re.I)      # no new IPO story if a recent post was about an IPO
+        if any(ipo.search(t) for t in state["titles"][-10:]):
+            items = [it for it in items if not ipo.search(it["title"])]
         attempts += [(mode, it, None) for it in items]
         fb = slot["fallback"]
         attempts.append((fb, None, pick_seed(fb, state, today, slot["id"])))
@@ -413,6 +417,7 @@ def run(mode_name, only, force):
     print("Plan for %s: %d post(s) -> %s" % (today, len(todo), ", ".join(s["id"] for s in todo)))
     todo.sort(key=lambda s: s["time"])
     times = schedule_times(todo, now, today)
+    todo.sort(key=lambda s: s["cat"] != "buzz")      # write cinema first; publish times stay the same
     wp = None
     if not dry:
         wp = WP(config.SITE_URL, os.environ["WP_USER"], os.environ["WP_APP_PASSWORD"])
