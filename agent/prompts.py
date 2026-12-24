@@ -20,7 +20,7 @@ HARD RULES
 SPEC = """Return ONE JSON object with exactly these keys:
 {
  "skip": false,
- "title": "Tamil SEO headline, MAXIMUM 48 characters including spaces and punctuation (count every Tamil vowel sign and dot as a character), focus keyword at the start, no site name. For searchable topics prefer a question or a clear benefit hook (e.g. ...எப்படி? / ...தெரியுமா?). Add 2026 only if the topic is time-sensitive. Truthful, no fake clickbait",
+ "title": "Tamil SEO headline, MAXIMUM 48 characters including spaces and punctuation (count every Tamil vowel sign and dot as a character), focus keyword at the start, no site name. Names people type in English (brands, products, apps, exams, schemes, e.g. iPhone, TNPSC, OTT, Aadhaar, EV) MUST be written in English letters inside the Tamil headline; if the story has no such word, do not force one. For searchable topics prefer a question or a clear benefit hook (e.g. ...எப்படி? / ...தெரியுமா?). Add 2026 only if the topic is time-sensitive. Truthful, no fake clickbait",
  "slug": "3-6 lowercase English words separated by hyphens describing the story",
  "focus_keyword": "natural 2-4 word search phrase (Tamil or English) that young people really search",
  "meta_description": "MINIMUM 100 and MAXIMUM 140 characters, mainly Tamil with common English search words, includes the focus keyword once naturally, ends with a soft call to action (e.g. முழு விவரம் உள்ளே / இப்பவே பாருங்க)",
