@@ -1,4 +1,4 @@
-"""All settings for the Next Tamil news agent (20 posts a day for Tamil readers aged 15-50). Edit here only."""
+"""All settings for the Next Tamil news agent (21 posts a day for Tamil readers aged 15-50). Edit here only."""
 import os
 from zoneinfo import ZoneInfo
 
@@ -165,6 +165,17 @@ JOB_NEWS_MODES = [JOB_TN, JOB_TN_TA]
 # official websites handed to the JOBS column (the AI may only use these links)
 OFFICIAL_JOB_LINKS = [("TNPSC", "https://www.tnpsc.gov.in/"), ("TNUSRB", "https://www.tnusrb.tn.gov.in/")]
 
+# ---- world Tamil community and students (Spotlight) ----
+WT_BRIEF = ("News about Tamil people and Tamil students around the world: functions, programmes, festivals, "
+            "achievements, scholarships. Use only facts in the sources. Do not name or describe anyone under 18. "
+            "Skip ticket sales, adverts, politics, accidents and anything not clearly about Tamils.")
+WT_EVENTS = N("wt-events", "உலகத் தமிழர் நிகழ்ச்சிகள்",
+              '"Tamil Sangam" OR "Tamil diaspora" OR "Tamil festival" OR "Tamil conference"',
+              "world", when="3d", brief=WT_BRIEF)
+WT_STUDENTS = N("wt-students", "தமிழ் மாணவர்கள்",
+                "தமிழ் மாணவர் சாதனை OR வெளிநாடு தமிழ் மாணவர்கள் OR தமிழ்ச் சங்கம் விழா",
+                "ta", when="3d", brief=WT_BRIEF)
+
 
 def S(id, cat, time, modes, fallback, core=False, **extra):
     d = {"id": id, "cat": cat, "time": time, "modes": modes, "fallback": fallback, "core": core}
@@ -185,7 +196,7 @@ FIXED_SLOTS = [
     S("joke-weekly", "trending", "20:00", [JOKE_MODE], JOKE_MODE, days=[2, 5], fixed_time="20:00"),   # Wednesday, Saturday
 ]
 
-# ======================= the daily plan: 20 posts, IST publish times =======================
+# ======================= the daily plan: 21 posts, IST publish times =======================
 # Each slot rotates through its modes day by day, so every topic appears several times a week.
 SLOTS = [
     S("trend-1", "trending", "07:00", [TRENDS], FB_TREND, core=True),
@@ -211,6 +222,7 @@ SLOTS = [
     S("cooking", "spotlight", "10:20", [
         COOK_TAMIL,
         N("food-news", "Food trends & viral recipes", "viral recipe OR food trend OR street food India", "en", when="5d")], COOK_TAMIL),
+    S("world-tamil", "spotlight", "10:45", [WT_EVENTS, WT_STUDENTS], SPOT_DESIGN, pri=1),
     S("money-bank", "money-talks", "11:10", [
         N("bank-news", "Bank & loan updates", "bank loan interest rate OR home loan OR personal loan OR RBI", "en", when="3d",
           brief="Explain simply. Never advise readers to borrow, invest or buy anything."),
@@ -281,7 +293,7 @@ START_TIME = os.environ.get("START_TIME") or "01:00"
 END_TIME = os.environ.get("END_TIME") or "23:30"
 # Order of the slots through the day (night = evergreen / lighter topics, morning = trending, jobs, recharge...)
 ORDER = ["world-weird", "next-invent", "game-tricks", "home-gadgets", "tech-network", "trend-1", "campus-jobs",
-         "buzz-tv", "tech-phones", "cooking", "health-women", "buzz-movies", "govt-services", "money-bank",
+         "buzz-tv", "tech-phones", "cooking", "world-tamil", "health-women", "buzz-movies", "govt-services", "money-bank",
          "play-sports", "bike-car", "fashion", "mobile-tricks", "trend-2", "wellness"]
 # Posts on these modes get a "confirm on the official website" note (jobs, loans, government services)
 OFFICIAL_MODES = {JOB_APPLY["id"], LOAN_GUIDE["id"], GOV_SERVICES["id"], "job-tn", "job-tn-ta", "bank-news",
