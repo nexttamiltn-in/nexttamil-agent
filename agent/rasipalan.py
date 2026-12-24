@@ -51,15 +51,16 @@ BASE_NOTE = "இந்தப் பலன்கள் பொதுவானவ�
 HOOKS = ["✨ உங்க ராசி என்ன சொல்லுது?", "🔮 இன்னைக்கு யாருக்கு லக்?", "🌙 Stars உங்க பத்தி பேசுது!",
          "😎 இன்னைக்கு உங்க vibe எப்படி?", "💘 Love scene என்ன சொல்லுது?", "💸 Money luck யாருக்கு?",
          "🚀 உங்க ராசி mass-ஆ இருக்கா?"]
-PALETTES = [("#0b0630", "#4c1d95"), ("#020617", "#1e40af"), ("#1a0326", "#9d174d"), ("#02201f", "#0f766e"),
-            ("#1c0a00", "#9a3412"), ("#12002b", "#6d28d9"), ("#190016", "#be185d")]
-GOLD = "#ffd76a"
+# light pastel pairs (edge, centre)
+PALETTES = [("#d9c8ff", "#faf7ff"), ("#bfe0ff", "#f5fbff"), ("#ffc9de", "#fff6fa"), ("#bdf0e2", "#f4fffb"),
+            ("#ffd6b8", "#fff9f4"), ("#e5ccff", "#fdf8ff"), ("#ffe59a", "#fffdf2")]
+GOLD = "#e08a00"
 
 
 def _background(n):
     """SVG sky: stars + one of 4 motifs (zodiac wheel, crescent moon, planet, constellation)."""
     rnd = random.Random(n)
-    out = ['<circle cx="%d" cy="%d" r="%.1f" fill="#fff" opacity="%.2f"/>'
+    out = ['<circle cx="%d" cy="%d" r="%.1f" fill="#8b5cf6" opacity="%.2f"/>'
            % (rnd.randrange(1280), rnd.randrange(720), rnd.uniform(.6, 2.6), rnd.uniform(.3, 1)) for _ in range(190)]
     motif = n % 4
     if motif == 0:                                   # zodiac wheel
@@ -74,7 +75,7 @@ def _background(n):
                    '<circle cx="1070" cy="270" r="140" fill="%s" opacity=".9" mask="url(#m)"/>' % GOLD)
     elif motif == 2:                                 # ringed planet
         out.append('<circle cx="1080" cy="260" r="100" fill="%s" opacity=".85"/><ellipse cx="1080" cy="260" rx="180" ry="42" '
-                   'fill="none" stroke="#fff" stroke-width="8" opacity=".7" transform="rotate(-18 1080 260)"/>' % GOLD)
+                   'fill="none" stroke="#8b5cf6" stroke-width="8" opacity=".7" transform="rotate(-18 1080 260)"/>' % GOLD)
     else:                                            # constellations
         for x0 in (60, 920):
             pts = [(x0 + rnd.randrange(300), 160 + rnd.randrange(400)) for _ in range(7)]
@@ -84,25 +85,102 @@ def _background(n):
     return '<svg width="1280" height="720" style="position:absolute;left:0;top:0">%s</svg>' % "".join(out)
 
 
+STICKERS = ["💘", "💸", "🔥", "😎", "🎧", "🍀", "⚡", "🤩", "🛵", "📱", "🌈", "🚀"]
+BLOBS = ["#ff7ac6", "#7ce7ff", "#ffe45c", "#b79cff", "#7dffb0", "#ffab76"]
+
+
+def _fun(n):
+    rnd = random.Random(n + 7)
+    out = []
+    for x, y, size in ((-120, -100, 460), (930, -130, 440), (-100, 470, 400), (940, 440, 480)):
+        out.append('<div style="position:absolute;left:%dpx;top:%dpx;width:%dpx;height:%dpx;background:%s;opacity:.75;'
+                   'border-radius:46%% 54%% 60%% 40%%/55%% 45%% 55%% 45%%"></div>' % (x, y, size, size, rnd.choice(BLOBS)))
+    spots = ((95, 165), (175, 390), (1080, 140), (1010, 385), (1125, 560), (900, 590))
+    for (x, y), icon in zip(spots, rnd.sample(STICKERS, len(spots))):
+        out.append('<div style="position:absolute;left:%dpx;top:%dpx;width:104px;height:104px;background:#fff;border:4px solid #2a1548;'
+                   'border-radius:28px;box-shadow:6px 6px 0 #2a1548;font-size:56px;line-height:96px;text-align:center;'
+                   'transform:rotate(%ddeg)">%s</div>' % (x, y, rnd.randint(-16, 16), icon))
+    return "".join(out)
+
+
+ACCENTS = ["#6d28d9", "#1d4ed8", "#be185d", "#0f766e", "#c2410c", "#7e22ce", "#a16207"]
+
+
+def _box(style, text):
+    return '<div style="position:absolute;%s">%s</div>' % (style, text)
+
+
+def _stickers(n, spots):
+    rnd = random.Random(n + 7)
+    return "".join(_box("left:%dpx;top:%dpx;width:100px;height:100px;background:#fff;border:4px solid #2a1548;border-radius:28px;"
+                        "box-shadow:6px 6px 0 #2a1548;font-size:54px;line-height:92px;text-align:center;transform:rotate(%ddeg)"
+                        % (x, y, rnd.randint(-14, 14)), icon) for (x, y), icon in zip(spots, rnd.sample(STICKERS, len(spots))))
+
+
 def build_image_html(kind, day):
     n = day.toordinal()
-    c1, c2 = PALETTES[n % len(PALETTES)]
+    pale, centre = PALETTES[n % len(PALETTES)]
+    ac = ACCENTS[n % len(ACCENTS)]
     logo = '<b>NEXT தமிழ்</b>'
     if os.path.exists(imagegen.LOGO):
         with open(imagegen.LOGO, "rb") as f:
             logo = '<img src="data:image/png;base64,%s" style="height:66px;display:block">' % base64.b64encode(f.read()).decode()
-    big = "இன்றைய<br>ராசிபலன்" if kind == "daily" else "வார<br>ராசிபலன்"
-    return """<!doctype html><meta charset="utf-8"><style>*{margin:0;padding:0;box-sizing:border-box}
-body{width:1280px;height:720px;overflow:hidden;position:relative;color:#fff;font-weight:800;
-background:radial-gradient(circle at 50%% 45%%,%s,%s 80%%);font-family:'Noto Sans Tamil',FreeSans,sans-serif,'Noto Color Emoji'}
-.c{position:absolute;left:0;width:1280px;text-align:center}
-.soc,.soc div{display:flex;flex-direction:row;align-items:center;gap:12px;fill:#fff;color:#fff;font-size:30px}.soc svg{width:38px;height:38px;fill:#fff;flex:none}</style><body>%s
-<div style="position:absolute;left:44px;top:34px;background:#fff;color:#c2185b;border-radius:18px;padding:8px 20px;font-size:38px">%s</div>
-<div class=c style="top:128px"><span style="background:#ff1744;border-radius:99px;padding:8px 34px;font-size:40px;box-shadow:0 8px 24px #0006">%s</span></div>
-<div class=c style="top:228px;font-size:112px;line-height:1.35;text-shadow:6px 6px 0 #0009">%s</div>
-<div class=c style="top:555px"><span style="background:%s;color:#17101f;border-radius:14px;padding:6px 30px;font-size:42px">%s</span></div>
-<div class=soc style="position:absolute;left:44px;bottom:24px">%s</div></body>""" % (
-        c2, c1, _background(n), logo, HOOKS[n % len(HOOKS)], big, GOLD, day.strftime("%d-%m-%Y"), imagegen._social())
+    first = "இன்றைய" if kind == "daily" else "வார"
+    date = day.strftime("%d-%m-%Y")
+    hook = ('<span style="background:%s;color:#fff;border-radius:99px;padding:6px 30px;font-size:38px;white-space:nowrap">%s</span>'
+            % (ac, HOOKS[n % len(HOOKS)]))
+    chip = ('<span style="background:#ffd76a;border:4px solid #2a1548;border-radius:14px;padding:4px 26px;font-size:40px;'
+            'white-space:nowrap">%s</span>' % date)
+    title = "font-size:%dpx;line-height:1.2;white-space:nowrap;"
+    bg = "radial-gradient(circle at 50%% 45%%,%s,%s 80%%)" % (centre, pale)
+    layout = n % 5
+    if layout == 0:          # centred, colour blobs
+        art = _background(n) + _fun(n)
+        art += _box("left:0;width:1280px;top:130px;text-align:center", hook)
+        art += _box("left:0;width:1280px;top:222px;text-align:center;text-shadow:5px 5px 0 #fff;" + title % 124,
+                    first + "<br>ராசிபலன்")
+        art += _box("left:0;width:1280px;top:560px;text-align:center", chip)
+    elif layout == 1:        # left text, big crystal ball on the right
+        art = _background(n)
+        art += _box("left:760px;top:120px;width:450px;height:450px;border-radius:50%%;background:%s;border:14px solid #fff;"
+                    "box-shadow:0 20px 50px #0003;font-size:250px;line-height:420px;text-align:center" % ac, "🔮")
+        art += _box("left:60px;top:150px", hook)
+        art += _box("left:60px;top:245px;color:%s;" % ac + title % 120, first + "<br>ராசிபலன்")
+        art += _box("left:60px;top:550px", chip)
+        art += _stickers(n, ((700, 90), (1130, 500), (720, 540)))
+    elif layout == 2:        # white card in the middle, bold colour behind
+        bg = ac
+        art = _box("left:110px;top:135px;width:1060px;height:470px;background:#fff;border:6px solid #2a1548;border-radius:44px;"
+                   "box-shadow:18px 18px 0 #2a1548;transform:rotate(-1.5deg)", "")
+        art += _box("left:0;width:1280px;top:175px;text-align:center", hook)
+        art += _box("left:0;width:1280px;top:265px;text-align:center;color:%s;" % ac + title % 108, first + "<br>ராசிபலன்")
+        art += _box("left:0;width:1280px;top:575px;text-align:center", chip)
+        art += _stickers(n, ((75, 250), (1110, 190), (1100, 500), (110, 480)))
+    elif layout == 3:        # zodiac strip: all 12 signs as tiles
+        art = "".join(_box("left:%dpx;top:%dpx;width:88px;height:88px;border-radius:22px;background:%s;color:#fff;"
+                           "font-size:50px;line-height:84px;text-align:center" % (58 + i * 98, 500, ac), sym + "&#xFE0E;")
+                      for i, (sym, _) in enumerate(RASI))
+        art += _box("left:0;width:1280px;top:130px;text-align:center", hook)
+        art += _box("left:0;width:1280px;top:235px;text-align:center;text-shadow:5px 5px 0 #fff;" + title % 112,
+                    first + ' <span style="color:%s">ராசிபலன்</span>' % ac)
+        art += _box("left:0;width:1280px;top:405px;text-align:center", chip)
+    else:                    # slanted split: colour panel on the right
+        art = _box("left:0;top:0;width:1280px;height:720px;background:%s;clip-path:polygon(68%% 0,100%% 0,100%% 100%%,56%% 100%%)" % ac, "")
+        art += _box("left:880px;top:185px;width:300px;font-size:230px;text-align:center", "🌙")
+        art += _box("left:55px;top:155px", hook)
+        art += _box("left:55px;top:250px;" + title % 116, first + '<br><span style="color:%s">ராசிபலன்</span>' % ac)
+        art += _box("left:55px;top:550px", chip)
+        art += _stickers(n, ((800, 80), (1120, 480), (810, 500)))
+    return """<!doctype html><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Thambi+2:wght@800&display=swap" rel="stylesheet">
+<style>*{margin:0;padding:0;box-sizing:border-box}
+body{width:1280px;height:720px;overflow:hidden;position:relative;color:#2a1548;font-weight:800;background:%s;
+font-family:'Baloo Thambi 2','Noto Sans Tamil',FreeSans,sans-serif,'Noto Color Emoji'}
+.soc,.soc div{display:flex;align-items:center;gap:12px;font-size:28px}.soc svg{width:36px;height:36px;fill:#2a1548;flex:none}</style>
+<body>%s
+<div style="position:absolute;left:40px;top:30px;background:#fff;color:#c2185b;border-radius:18px;padding:6px 20px;font-size:38px">%s</div>
+<div style="position:absolute;left:40px;bottom:22px;background:#fff;border-radius:99px;padding:6px 20px">%s</div></body>""" % (
+        bg, art, logo, imagegen._social())
 
 
 def build_prompt(kind, label):
