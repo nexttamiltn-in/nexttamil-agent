@@ -10,7 +10,7 @@ import sys
 import time
 import traceback
 
-from . import config, content, llm, prompts, sources
+from . import config, content, gate, llm, prompts, sources
 from .wp import WP, WPError
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -512,7 +512,15 @@ def run(mode_name, only, force):
                         payload["status"] = "future"
                         payload["date_gmt"] = times[slot["id"]].astimezone(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%S")
                     r = None                                     # SEO UPDATE: the weekly OTT page is UPDATED instead of making a new one
-                    if m.get("key") == "OTT" and post_mode != "draft":
+                    if m.get("key") != "GOLD" and payload["status"] != "draft":
+                        passed, why = gate.review(data, item, m, today, state["titles"])
+                        if not passed:
+                            print("   HELD AS DRAFT:", why)
+                            payload["status"] = "draft"
+                            payload.pop("date_gmt", None)
+                            if m.get("key") == "OTT":
+                                payload["slug"] = slug + "-draft"
+                    if m.get("key") == "OTT" and payload["status"] != "draft":
                         kind_, old_ = wp.find_by_slug(slug)
                         if kind_ == "posts" and old_:
                             payload["status"] = "publish"
