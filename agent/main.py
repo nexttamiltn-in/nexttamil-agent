@@ -111,30 +111,6 @@ def validate(d, floor, src_texts):
     return hard, soft
 
 
-def expand(data, target):
-    """Evergreen posts only: ask for 2-3 extra sections when the first draft is short."""
-    have = content.word_count(data["body_html"])
-    need = max(150, target - have + 40)
-    prompt = ("Below is the HTML body of a Tamil article for Next Tamil titled: %s\n"
-              "It is too short. Write 2 to 3 ADDITIONAL <h2> sections (about %d Tamil words in total) that add NEW, useful and accurate details, "
-              "examples, exact steps, myths-vs-facts or fun facts that are NOT already covered. Same voice (Gen Z Tamil-English, light humour), "
-              "only well-established facts, same allowed tags, no closing question.\n"
-              'Return JSON only: {"extra_html": "..."}\n\nARTICLE:\n%s' % (data["title"], need, data["body_html"][:7000]))
-    try:
-        r = llm.generate_json(prompts.SYSTEM, prompt)
-    except llm.LLMError as e:
-        print("   expand skipped:", str(e)[:120])
-        return data
-    extra = content.sanitize((r or {}).get("extra_html", "")) if isinstance(r, dict) else ""
-    if content.word_count(extra) < 80:
-        return data
-    body = data["body_html"]
-    i = body.rfind("<p>")
-    data["body_html"] = (body[:i] + extra + body[i:]) if i > 0 else body + extra
-    print("   expanded: %d -> %d words" % (have, content.word_count(data["body_html"])))
-    return data
-
-
 def write(slot, mode, item, seed, state, today, vdata=None):
     """vdata = VERIFIED DATA text for the priority columns (gold, OTT, jobs). Never produced by the AI."""
     fixed = mode.get("kind") == "fixed"
@@ -451,7 +427,7 @@ def run(mode_name, only, force):
                 _PENDING.clear()
                 res = make_article(slot, mode, state, today)
                 if not res:
-                    raise RuntimeError("no usable article produced")
+                    raise sources.NotReady("no usable article produced")
                 m, item, seed, data = res
                 fixed = m.get("kind") == "fixed"
                 title = data["title"].strip()
