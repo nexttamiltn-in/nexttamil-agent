@@ -7,6 +7,7 @@ import os
 import re
 import time
 import xml.etree.ElementTree as ET
+from email.utils import parsedate_to_datetime
 from urllib.parse import quote
 
 import requests
@@ -49,6 +50,18 @@ def blocked(text):
     return any(w in low for w in config.BLOCK_WORDS)
 
 
+def is_fresh(published, when="2d"):
+    """True only if the RSS pubDate exists and is inside the `when` window (plus 6 hours)."""
+    try:
+        t = parsedate_to_datetime(published)
+        if t.tzinfo is None:
+            t = t.replace(tzinfo=dt.timezone.utc)
+        age = dt.datetime.now(dt.timezone.utc) - t
+    except (TypeError, ValueError):
+        return False
+    return dt.timedelta(hours=-6) <= age <= dt.timedelta(days=int(when.rstrip("d")), hours=6)
+
+
 def google_news(query, lang="en", limit=12, when="2d"):
     if lang == "ta":
         params = "hl=ta&gl=IN&ceid=IN:ta"
@@ -60,6 +73,8 @@ def google_news(query, lang="en", limit=12, when="2d"):
     root = ET.fromstring(_get(url))
     items = []
     for it in root.iter("item"):
+        if not is_fresh(it.findtext("pubDate"), when):
+            continue
         raw_title = _clean(it.findtext("title"))
         src_el = it.find("source")
         source = (src_el.text or "").strip() if src_el is not None else ""
@@ -84,6 +99,9 @@ def google_trends_india(limit=20):
     out = []
     for it in root.iter("item"):
         title = _clean(it.findtext("title"))
+        published = it.findtext("pubDate") or ""
+        if not is_fresh(published):
+            continue
         traffic, related = "", []
         for ch in list(it):
             name = ch.tag.split("}")[-1]
@@ -93,7 +111,7 @@ def google_trends_india(limit=20):
                 d = {g.tag.split("}")[-1]: _clean(g.text or "") for g in ch}
                 related.append({"title": d.get("news_item_title", ""), "snippet": d.get("news_item_snippet", ""),
                                 "source": d.get("news_item_source", ""), "link": d.get("news_item_url", "")})
-        out.append({"id": uid(title), "title": title, "traffic": traffic, "related": related[:4],
+        out.append({"id": uid(title), "title": title, "traffic": traffic, "related": related[:4], "published": published,
                     "link": related[0]["link"] if related else "", "source": related[0]["source"] if related else "",
                     "snippet": ""})
         if len(out) >= limit:

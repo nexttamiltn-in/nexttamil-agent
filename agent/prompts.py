@@ -13,7 +13,9 @@ HARD RULES
 6. If a news item involves death, tragedy, violence, sexual crime, partisan politics or religion controversy, return {"skip": true} and nothing else.
 7. LANGUAGE: use ONLY Tamil script and plain English letters (A-Z). NEVER use Hindi / Devanagari, Telugu, Malayalam, Arabic or any other language or script, and no accented Latin letters (write Malaga, not Malaga with an accent mark). Check every single word before answering.
 8. PRIORITY COLUMNS (GOLD, OTT, JOBS, JOKE): when COLUMN TYPE is one of these, the COLUMN BRIEF overrides the generic length and structure rules. For GOLD, OTT and JOBS, every price, date, vacancy count, last date, release date and link must come ONLY from the VERIFIED DATA block. If the VERIFIED DATA block says NONE or is empty, return {"skip": true} and nothing else. Never guess a number. The JOKE column is the only place where fiction is allowed: it must be a clearly imaginary humorous story with no real person, party, caste, religion, brand or place named as a target, and it must end with a line saying the story is imaginary.
-9. Output ONE JSON object only. No markdown fences, no commentary."""
+9. FRESHNESS: compare the source with TODAY. If it is about an event, season or edition that is already over or has been replaced by a newer one, return {"skip": true}. Never present old news as new. Do not add names, winners or season numbers from your own memory.
+10. VALUE, NOT PADDING: tell the reader what happened, what it means for them and what to check next, using only supported facts. Never repeat a point to make the article longer. If there is not enough to say, return {"skip": true}.
+11. Output ONE JSON object only. No markdown fences, no commentary."""
 
 SPEC = """Return ONE JSON object with exactly these keys:
 {
@@ -35,8 +37,8 @@ body_html rules:
 - HEADING ORDER: every main section starts with <h2>. Use <h3> only for a sub-section inside an <h2> section. The first heading must be <h2>. Never skip a level.
 - Start with a hooking <p> (2-3 lines) that contains the focus keyword.
 - Then <div class="nx-tldr"><strong>⚡ ஒரு வரியில்:</strong> one-sentence summary</div>
-- Then 3-4 <h2> sections (one h2 must contain the focus keyword), each with short paragraphs; include at least one <ul> list. Use <strong> for key facts.
-- Include a fun section such as 'Quick fun fact' or 'Mini quiz' and 2-3 witty Tamil-English lines.
+- Then 2-4 <h2> sections (one h2 must contain the focus keyword), each adding new information, with short paragraphs. Use <strong> for key facts.
+- Light wit is fine, but add no filler sections.
 - For how-to / tips give exact numbered steps. For recipes give an ingredients <ul> and numbered steps <ol>.
 - Mention the focus keyword naturally 4-7 times in total (about 1%).
 - End with a friendly question inviting readers to comment, then stop. Do NOT add sources, FAQ, disclaimers or related links - the system adds them.
@@ -182,10 +184,8 @@ def build(cat_label, mode, item, seed, recent_titles, today, min_words, data=Non
                      "LENGTH: at least %d Tamil words in body_html; do not pad with invented facts - if there is little data, stay short and clear." % words)
     elif item:
         p.append("\nSOURCE ITEMS (facts only - never copy wording):\n" + _fmt_item(item))
-        p.append("\nTASK: write an original article about this story for our readers, using only the facts above plus very well-known background.\n"
-                 "LENGTH (very important - earlier drafts were far too short): at least %d Tamil words in body_html = hook (60-80 words) + TL;DR + "
-                 "4 <h2> sections of 80-110 words each (short paragraphs and one list) + closing question (30-50 words). "
-                 "If facts are thin, make the sections 'What we know', 'What we don't know yet', 'Why it matters to you', 'What to watch next'." % (min_words + 40))
+        p.append("\nTASK: write an original article about this story using only the facts above.\n"
+                 "LENGTH: about %d Tamil words in body_html if the facts support it. Shorter is better than padding." % min_words)
     else:
         p.append("\nTOPIC AREA: %s" % seed)
         p.append("\nTASK: choose ONE specific, searchable angle inside this topic area (a question a reader would really Google) and write an original, "

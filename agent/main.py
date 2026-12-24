@@ -142,8 +142,8 @@ def write(slot, mode, item, seed, state, today, vdata=None):
         target = int(mode.get("min_words", 250))
         floor = int(target * 0.7)
     else:
-        target = 380 if item else 480
-        floor = 200 if item else 180
+        target = 220 if item else 400
+        floor = 160 if item else 250
     prompt = prompts.build(config.CATS[slot["cat"]]["label"], mode, item, seed, state["titles"][-40:],
                            today.isoformat(), target, data=vdata)
     feedback, best = "", None
@@ -166,9 +166,6 @@ def write(slot, mode, item, seed, state, today, vdata=None):
         if bad:
             print("   words in another language/script:", ", ".join(bad[:8]))
             notes.append("These words are NOT Tamil or English: %s. Rewrite every sentence that contains them using ONLY Tamil script and plain English letters (A-Z): no Hindi, no other language, no accented letters." % ", ".join(bad[:12]))
-        if wc < target:
-            print("   draft has %d words (target %d)" % (wc, target))
-            notes.append("Your last draft had only %d words but the target is %d. Return the complete JSON again with a much longer body_html: add more sections, concrete examples, steps and fun facts." % (wc, target))
         cand = content.fix_fields(copy.deepcopy(data)) if bad else data      # safety-net cleaned copy
         if best is None or wc > best[1]:
             best = (cand, wc, soft)
@@ -179,8 +176,6 @@ def write(slot, mode, item, seed, state, today, vdata=None):
         return None
     data, wc, soft = best
     data = content.fix_fields(data)
-    if wc < target and not item and not fixed:
-        data = content.fix_fields(expand(data, target))
     kw = data["focus_keyword"].strip()
     if "title" in soft and len(kw) + len(data["title"]) + 2 <= content.TITLE_MAX:
         data["title"] = "%s: %s" % (kw, data["title"])
@@ -225,6 +220,8 @@ def make_fixed(slot, mode, state, today):
                 state["seen"].append(it["id"])
         return None
     if key == "JOKE":
+        if os.environ.get("ALLOW_JOKE", "").lower() != "true":
+            raise sources.NotReady("joke column is off")
         data = write(slot, mode, None, None, state, today, vdata=None)
         return (mode, None, None, data) if data else None
     return None
@@ -244,9 +241,10 @@ def make_article(slot, mode, state, today):
         if any(ipo.search(t) for t in state["titles"][-10:]):
             items = [it for it in items if not ipo.search(it["title"])]
         attempts += [(mode, it, None) for it in items]
-        fb = slot["fallback"]
-        attempts.append((fb, None, pick_seed(fb, state, today, slot["id"])))
-    else:
+        if os.environ.get("ALLOW_EVERGREEN", "").lower() == "true":
+            fb = slot["fallback"]
+            attempts.append((fb, None, pick_seed(fb, state, today, slot["id"])))
+    elif os.environ.get("ALLOW_EVERGREEN", "").lower() == "true":
         attempts.append((mode, None, pick_seed(mode, state, today, slot["id"])))
     for m, item, seed in attempts:
         data = write(slot, m, item, seed, state, today)
@@ -254,7 +252,7 @@ def make_article(slot, mode, state, today):
             return m, item, seed, data
         if item:
             state["seen"].append(item["id"])
-    return None
+    raise sources.NotReady("no fresh, usable source for this slot")
 
 
 # ---------------------------------------------------------------- run
@@ -291,7 +289,9 @@ def active_slots(only=None, today=None):
     fixed = [s for s in slots if s.get("fixed_time") or s.get("publish_now")]
     normal = [s for s in slots if s not in fixed]
     limit = os.environ.get("DAILY_LIMIT", "").strip()
-    if limit.isdigit() and int(limit) > 0 and not only:          # e.g. DAILY_LIMIT=10 keeps the 10 core slots (priority columns are extra)
+    cap = int(os.environ.get("MAX_POSTS") or 4)
+    limit = str(min(int(limit), cap) if limit.isdigit() and int(limit) > 0 else cap)
+    if not only:          # e.g. DAILY_LIMIT=10 keeps the 10 core slots (priority columns are extra)
         keep = sorted(normal, key=lambda s: (s.get("pri", 2), s["time"]))[: int(limit)]
         normal = [s for s in normal if s in keep]
     normal = sorted(normal, key=lambda s: config.ORDER.index(s["id"]) if s["id"] in config.ORDER else 99)
@@ -422,7 +422,7 @@ def run(mode_name, only, force):
     if not dry:
         wp = WP(config.SITE_URL, os.environ["WP_USER"], os.environ["WP_APP_PASSWORD"])
         wp.me()
-    post_mode = os.environ.get("POST_MODE", "schedule").strip().lower()   # schedule | draft
+    post_mode = os.environ.get("POST_MODE", "draft").strip().lower()   # schedule | draft
     os.makedirs(OUT_DIR, exist_ok=True)
     made, failed, waiting = 0, [], []
     run_start = time.monotonic()
@@ -500,10 +500,14 @@ def run(mode_name, only, force):
                                         "rank_math_description": data["meta_description"].strip()}}
                     if media_id:
                         payload["featured_media"] = media_id
-                    if post_mode == "draft":
+                    if slot.get("publish_now") and m.get("key") == "GOLD":
+                        payload["status"] = "publish"            # verified gold rate goes live at once
+                    elif post_mode == "draft":
                         payload["status"] = "draft"
+                        if m.get("key") == "OTT":
+                            payload["slug"] = slug + "-draft"
                     elif slot.get("publish_now"):
-                        payload["status"] = "publish"            # e.g. gold rate: goes live the moment the new rate is confirmed
+                        payload["status"] = "publish"
                     else:
                         payload["status"] = "future"
                         payload["date_gmt"] = times[slot["id"]].astimezone(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%S")
