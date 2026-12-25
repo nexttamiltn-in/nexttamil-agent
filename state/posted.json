@@ -1,19 +1,5 @@
 {
  "done": {
-  "2026-12-19:cooking": {
-   "title": "ஹோட்டல் சாப்பாடு விலை உயருமா? RBI எச்சரிக்கை",
-   "url": "https://nexttamil.in/?p=1017",
-   "id": 1017,
-   "status": "future",
-   "when": "2026-12-19T06:45:00"
-  },
-  "2026-12-19:fashion": {
-   "title": "Logo design செய்வது எப்படி? 5 ஈஸி டிப்ஸ் 2026!",
-   "url": "https://nexttamil.in/?p=1033",
-   "id": 1033,
-   "status": "future",
-   "when": "2026-12-19T15:30:00"
-  },
   "2026-12-19:game-tricks": {
    "title": "Free Fire India ரிவார்ட்ஸ்: எப்படி பெறுவது?",
    "url": "https://nexttamil.in/?p=1003",
@@ -826,6 +812,13 @@
    "status": "publish",
    "when": "2026-12-23T22:09:52"
   },
+  "2026-12-25:buzz-movies": {
+   "title": "இந்த வாரம் 13 தமிழ் படங்கள் ரிலீஸ்",
+   "url": "https://nexttamil.in/?p=1465",
+   "id": 1465,
+   "status": "draft",
+   "when": "draft"
+  },
   "2026-12-25:tech-network": {
    "title": "Jio vs Vi 3999 Plan: பெஸ்ட் ரீசார்ஜ் எது?",
    "url": "https://nexttamil.in/?p=1461",
@@ -839,6 +832,13 @@
    "id": 1463,
    "status": "future",
    "when": "2026-12-25T03:00:00"
+  },
+  "2026-12-25:world-tamil": {
+   "title": "C.P. Radhakrishnan tour விபரம் 2026",
+   "url": "https://nexttamil.in/?p=1467",
+   "id": 1467,
+   "status": "draft",
+   "when": "draft"
   }
  },
  "seen": [
@@ -1070,7 +1070,10 @@
   "151dae3fa0ae1b00",
   "5ea4d7ee7d9f0bd6",
   "8561e844de3ad4f1",
-  "19b8fec1d8e4c5f8"
+  "19b8fec1d8e4c5f8",
+  "f924c18448f32063",
+  "71151d42f93f011b",
+  "7b119bb80b50f54c"
  ],
  "titles": [
   "Aston Villa vs Crystal Palace match update",
@@ -1425,7 +1428,9 @@
   "போன் பிரைவசி செட்டிங்ஸ்: மாற்ற வேண்டிய 5 வழிகள்",
   "பெட்ரோ பாஸ்கல்: 2020 முதல் ஒரே வீட்டில் தங்குவது",
   "Jio vs Vi 3999 Plan: பெஸ்ட் ரீசார்ஜ் எது?",
-  "Stranger Things ஸ்டார் திருமணம்: விவரம்"
+  "Stranger Things ஸ்டார் திருமணம்: விவரம்",
+  "இந்த வாரம் 13 தமிழ் படங்கள் ரிலீஸ்",
+  "C.P. Radhakrishnan tour விபரம் 2026"
  ],
  "seeds": {
   "money-student": [
@@ -1830,7 +1835,8 @@
    "இந்த வார ஓடிடி ரிலீஸ் 2026",
    "இந்த வார ஓடிடி ரிலீஸ் 2026",
    "ஹூமா குரேஷி லுக் வைரல்: ஏர்போர்ட் ஸ்டைல்!",
-   "சீக்வல் படங்கள் வெற்றி பெறுவது ஏன்?"
+   "சீக்வல் படங்கள் வெற்றி பெறுவது ஏன்?",
+   "இந்த வாரம் 13 தமிழ் படங்கள் ரிலீஸ்"
   ],
   "govt-services": [
    "ஆதார் அட்டை முகவரி மாற்றம் ஆன்லைனில் செய்வது எப்படி?",
@@ -1975,6 +1981,9 @@
    "TNRD வேலைவாய்ப்பு 2026: 1999 காலியிடங்கள்!",
    "TNPSC CTS 2026 வேலைவாய்ப்பு",
    "TNPSC Group 4 தேர்வு 2026"
+  ],
+  "world-tamil": [
+   "C.P. Radhakrishnan tour விபரம் 2026"
   ]
  },
  "gold_last": {
