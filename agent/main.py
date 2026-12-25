@@ -10,7 +10,7 @@ import sys
 import time
 import traceback
 
-from . import config, content, gate, llm, prompts, sources
+from . import config, content, gate, llm, pongal, prompts, sources
 from .wp import WP, WPError
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -195,6 +195,8 @@ def make_fixed(slot, mode, state, today):
                     return mode, it, None, d
                 state["seen"].append(it["id"])
         return None
+    if key == "PONGAL":
+        return pongal.make(slot, mode, state, today, write)
     if key == "JOKE":
         if os.environ.get("ALLOW_JOKE", "").lower() != "true":
             raise sources.NotReady("joke column is off")
