@@ -1,33 +1,5 @@
 {
  "done": {
-  "2026-12-19:gold-rate": {
-   "title": "Gold Rate Today Chennai: தங்கம் விலை (19 Dec)",
-   "url": "https://nexttamil.in/gold-rate-today-chennai-2026-12-19/",
-   "id": 1044,
-   "status": "publish",
-   "when": "publish"
-  },
-  "2026-12-19:govt-services": {
-   "title": "Aadhaar கார்டு அப்டேட்: என்ன செய்யணும்?",
-   "url": "https://nexttamil.in/?p=1023",
-   "id": 1023,
-   "status": "future",
-   "when": "2026-12-19T10:30:00"
-  },
-  "2026-12-19:health-women": {
-   "title": "இரும்புச்சத்து உணவுகள்: அசத்தும் 5 லிஸ்ட்!",
-   "url": "https://nexttamil.in/?p=1019",
-   "id": 1019,
-   "status": "future",
-   "when": "2026-12-19T08:00:00"
-  },
-  "2026-12-19:home-gadgets": {
-   "title": "டிராவல் கேட்ஜெட்ஸ்: டாப் 5 பொருட்கள்!",
-   "url": "https://nexttamil.in/?p=1005",
-   "id": 1005,
-   "status": "future",
-   "when": "2026-12-18T23:15:00"
-  },
   "2026-12-19:joke-weekly": {
    "title": "தமிழ் நகைச்சுவை கதை: ஸ்மார்ட் பாட்டியும்",
    "url": "https://nexttamil.in/?p=1031",
@@ -839,6 +811,34 @@
    "id": 1467,
    "status": "draft",
    "when": "draft"
+  },
+  "2026-12-26:pongal-daily": {
+   "title": "Pongal Parisu Thoguppu 2027 update",
+   "url": "https://nexttamil.in/?p=1504",
+   "id": 1504,
+   "status": "draft",
+   "when": "draft"
+  },
+  "2026-12-26:tech-network": {
+   "title": "Airtel 5G plan: 5 பேர் பயன்படுத்தலாம்!",
+   "url": "https://nexttamil.in/?p=1500",
+   "id": 1500,
+   "status": "draft",
+   "when": "draft"
+  },
+  "2026-12-26:trend-1": {
+   "title": "SpiceJet சர்ச்சை: AAI நோட்டீஸ்",
+   "url": "https://nexttamil.in/?p=1502",
+   "id": 1502,
+   "status": "future",
+   "when": "2026-12-26T03:00:00"
+  },
+  "2026-12-26:world-tamil": {
+   "title": "போட்டி தேர்வு: பள்ளியிலேயே தொடங்குவது எப்படி?",
+   "url": "https://nexttamil.in/?p=1506",
+   "id": 1506,
+   "status": "draft",
+   "when": "draft"
   }
  },
  "seen": [
@@ -1073,7 +1073,16 @@
   "19b8fec1d8e4c5f8",
   "f924c18448f32063",
   "71151d42f93f011b",
-  "7b119bb80b50f54c"
+  "7b119bb80b50f54c",
+  "84945de9d63e2922",
+  "fb32468f592deab1",
+  "87969ec51bd45e6c",
+  "34994147250fa60c",
+  "1e2e036fd612aa35",
+  "b7b3ef86f0453453",
+  "faeaa07b696c8db2",
+  "afa473c87cccd9c4",
+  "c979b383578cec1c"
  ],
  "titles": [
   "Aston Villa vs Crystal Palace match update",
@@ -1431,7 +1440,11 @@
   "Stranger Things ஸ்டார் திருமணம்: விவரம்",
   "இந்த வாரம் 13 தமிழ் படங்கள் ரிலீஸ்",
   "C.P. Radhakrishnan tour விபரம் 2026",
-  "தமிழில் இந்த வாரம் OTT ரிலீஸ் (Dec 2026)"
+  "தமிழில் இந்த வாரம் OTT ரிலீஸ் (Dec 2026)",
+  "Airtel 5G plan: 5 பேர் பயன்படுத்தலாம்!",
+  "SpiceJet சர்ச்சை: AAI நோட்டீஸ்",
+  "Pongal Parisu Thoguppu 2027 update",
+  "போட்டி தேர்வு: பள்ளியிலேயே தொடங்குவது எப்படி?"
  ],
  "seeds": {
   "money-student": [
@@ -1709,7 +1722,8 @@
    "Jio recharge plan: ₹198 நீக்கம், ₹349 பிளான்!",
    "ஜியோ ரூ.199 பிளான் நீக்கம்: புதிய விலை?",
    "ரீசார்ஜ் கேஷ்பேக் ஆஃபர் 5 வழிகள்",
-   "Jio vs Vi 3999 Plan: பெஸ்ட் ரீசார்ஜ் எது?"
+   "Jio vs Vi 3999 Plan: பெஸ்ட் ரீசார்ஜ் எது?",
+   "Airtel 5G plan: 5 பேர் பயன்படுத்தலாம்!"
   ],
   "trend-1": [
    "Primera Division புள்ளிப்பட்டியல்: மálaga நிலை என்ன?",
@@ -1728,7 +1742,8 @@
    "ஷ்ரேயஸ் ஐயர் பரபரப்பு பேட்டி: என்ன சொன்னார்?",
    "NZ BAN ODI: தொடரை வென்றது எப்படி?",
    "Sydney Sweeney 2026: ஹவுஸ்மெய்ட் சீக்வல்",
-   "Stranger Things ஸ்டார் திருமணம்: விவரம்"
+   "Stranger Things ஸ்டார் திருமணம்: விவரம்",
+   "SpiceJet சர்ச்சை: AAI நோட்டீஸ்"
   ],
   "campus-jobs": [
    "TNPSC TANGEDCO Recruitment 2026: 1,166 காலிப்பணியிடங்கள்!",
@@ -1984,10 +1999,14 @@
    "TNPSC Group 4 தேர்வு 2026"
   ],
   "world-tamil": [
-   "C.P. Radhakrishnan tour விபரம் 2026"
+   "C.P. Radhakrishnan tour விபரம் 2026",
+   "போட்டி தேர்வு: பள்ளியிலேயே தொடங்குவது எப்படி?"
   ],
   "ott-weekly": [
    "தமிழில் இந்த வாரம் OTT ரிலீஸ் (Dec 2026)"
+  ],
+  "pongal-daily": [
+   "Pongal Parisu Thoguppu 2027 update"
   ]
  },
  "gold_last": {
