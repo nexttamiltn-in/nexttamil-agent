@@ -2,6 +2,7 @@
 import base64
 import hashlib
 import html
+import io
 import os
 import random
 
@@ -32,7 +33,7 @@ ICONS = ['M9.101 23.691v-7.98H6.627v-3.667h2.474v-1.58c0-4.085 1.848-5.978 5.858
 HOOKS = ("🔥 மிஸ் பண்ணாதீங்க!", "👀 இதை கவனிச்சீங்களா?", "⚡ உடனே தெரிஞ்சுக்கோங்க", "📢 முக்கிய அப்டேட்")
 SAD = ("உயிரிழ", "பலி", "மரணம்", "காலமானார்", "விபத்து", "கொலை", "தற்கொலை", "வெள்ளம்", "நிலநடுக்கம்")  # no hook on these
 
-_HEAD = "<div class=p style='left:56px;top:36px;background:#fff;color:#ff2e63;font-size:40px;line-height:1.4'>__LOGOTEXT__</div><div class=p style='right:56px;top:46px;background:%s;color:%s'>__CAT__</div>"
+_HEAD = "<div style='left:56px;top:30px'>__LOGOTEXT__</div><div class=p style='right:56px;top:46px;background:%s;color:%s'>__CAT__</div>"
 # (body style, content, chip background, chip text, footer colour, hook top)
 NEW = [
     ("background:radial-gradient(#0002 4px,transparent 5px) 0 0/36px 36px,#ffd60a",
@@ -73,8 +74,8 @@ body{position:relative;color:#fff;font-family:'Anek Tamil','Noto Sans Tamil','No
 .bg{position:absolute;inset:0;background:__BG__}
 .wrap{position:absolute;inset:0;padding:44px 56px;display:flex;flex-direction:column}
 .top{display:flex;justify-content:space-between;align-items:center}
-.logo{background:#fff;border-radius:20px;padding:8px 18px;height:80px;display:flex;align-items:center;box-shadow:0 10px 30px rgba(0,0,0,.35)}
-.logo img{height:62px;width:auto;display:block}
+.logo{height:110px;display:flex;align-items:center}
+.logo img{height:104px;width:auto;max-width:440px;object-fit:contain;display:block;filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 2px #fff) drop-shadow(0 0 8px #fff)}
 .wm{font-size:44px;font-weight:800;background:linear-gradient(135deg,#ff2e63,#ff8a00);-webkit-background-clip:text;background-clip:text;color:transparent}
 .chip{background:linear-gradient(135deg,__C1__,__C2__);font-weight:800;font-size:31px;padding:10px 28px;border-radius:999px;border:3px solid rgba(255,255,255,.4);box-shadow:0 10px 30px rgba(0,0,0,.4)}
 .mid{flex:1;display:flex;align-items:center}
@@ -97,6 +98,31 @@ h1{font-size:__FS__px;line-height:1.3;font-weight:800;display:-webkit-box;-webki
 </div></body></html>"""
 
 
+def _logo_src():
+    """Logo as a data URI, with the empty space cut off and the white background made transparent."""
+    with open(LOGO, "rb") as f:
+        raw = f.read()
+    try:
+        from PIL import Image, ImageDraw
+
+        im = Image.open(io.BytesIO(raw)).convert("RGBA")
+        w, h = im.size
+        edge = [(x, y) for x in range(w) for y in (0, h - 1)] + [(x, y) for y in range(h) for x in (0, w - 1)]
+        for p in edge:
+            r, g, b, a = im.getpixel(p)
+            if a and min(r, g, b) > 230:
+                ImageDraw.floodfill(im, p, (255, 255, 255, 0), thresh=40)
+        box = im.getchannel("A").point(lambda a: 255 if a > 20 else 0).getbbox()
+        if box:
+            im = im.crop(box)
+        buf = io.BytesIO()
+        im.save(buf, "PNG")
+        raw = buf.getvalue()
+    except Exception as e:  # never stop a post because of the logo
+        print("logo fix skipped:", e)
+    return "data:image/png;base64," + base64.b64encode(raw).decode()
+
+
 def _font_size(text):
     n = len(text)
     return 96 if n <= 20 else 84 if n <= 32 else 72 if n <= 46 else 62 if n <= 62 else 54
@@ -107,10 +133,10 @@ def build_html(cat_slug, headline, emoji, design=0):
     headline = (headline or "").strip()[:90] or config.SITE_NAME
     logo, logotext = '<span class="wm">NEXT தமிழ்</span>', "NEXT தமிழ்"
     if os.path.exists(LOGO):
-        with open(LOGO, "rb") as f:
-            src = "data:image/png;base64," + base64.b64encode(f.read()).decode()
+        src = _logo_src()
         logo = '<img src="%s" alt="">' % src
-        logotext = '<img src="%s" alt="" style="height:56px;display:block">' % src
+        logotext = ('<img src="%s" alt="" style="height:88px;max-width:420px;object-fit:contain;display:block;'
+                    'filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 2px #fff) drop-shadow(0 0 8px #fff)">' % src)
     values = {"__C1__": cat["c1"], "__C2__": cat["c2"], "__FS__": str(_font_size(headline)),
               "__LOGO__": logo, "__LOGOTEXT__": logotext, "__SOCIAL__": _social(),
               "__CAT__": html.escape("%s %s" % (cat["emoji"], cat["label"])),
