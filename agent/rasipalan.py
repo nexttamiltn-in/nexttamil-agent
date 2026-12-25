@@ -19,6 +19,9 @@ RASI = [("♈", "மேஷம்"), ("♉", "ரிஷபம்"), ("♊", "ம�
         ("♎", "துலாம்"), ("♏", "விருச்சிகம்"), ("♐", "தனுசு"), ("♑", "மகரம்"), ("♒", "கும்பம்"), ("♓", "மீனம்")]
 DAYS = ["திங்கள்", "செவ்வாய்", "புதன்", "வியாழன்", "வெள்ளி", "சனி", "ஞாயிறு"]
 FIELDS = [("love", "❤️ Love"), ("career", "💼 Study / Work"), ("money", "💸 Money"), ("tip", "✅ இன்றைய Tip")]
+# (card background, border / heading colour)
+CARD_COLORS = [("#fff1f2", "#e11d48"), ("#eff6ff", "#2563eb"), ("#f0fdf4", "#16a34a"),
+               ("#fefce8", "#a16207"), ("#faf5ff", "#9333ea"), ("#fff7ed", "#ea580c")]
 
 SYSTEM = ("You write a fun Tamil horoscope column for Gen Z readers, for entertainment only. "
           "Write in Tamil script with everyday spoken-style words and a few common English words in English letters "
@@ -205,6 +208,8 @@ def valid(d):
     need = ["vibe", "color", "number", "score"] + [k for k, _ in FIELDS]
     if not all(isinstance(s, dict) and all(str(s.get(k) or "").strip() for k in need) for s in signs):
         return False
+    if not all(str(s["number"]).strip() in list("123456789") for s in signs):
+        return False
     return not content.find_bad_tokens(json.dumps(d, ensure_ascii=False).replace('"', " "))
 
 
@@ -221,13 +226,18 @@ def build_body(kind, d, day):
     out = ["<p>%s</p>" % clean(d.get("intro"))]
     out.append("<p>%s</p>" % " | ".join('<a href="#r%d">%s %s</a>' % (i, e, n) for i, (e, n) in enumerate(RASI, 1)))
     for i, ((emoji, name), s) in enumerate(zip(RASI, d["signs"]), 1):
-        out.append('<h2 id="r%d">%s %s: %s</h2>' % (i, emoji, name, clean(s["vibe"])))
+        bg, line = CARD_COLORS[(i - 1) % len(CARD_COLORS)]
+        out.append('<div style="background-color:%s;border-left:8px solid %s;border-radius:14px;'
+                   'padding:18px 20px;margin:0 0 28px 0">' % (bg, line))
+        out.append('<h2 id="r%d" style="color:%s;margin-top:0">%s %s</h2>' % (i, line, emoji, name))
+        out.append('<p style="color:#1f2937"><strong>%s</strong></p>' % clean(s["vibe"]))
         for key, title in FIELDS:
             if key == "tip" and kind == "weekly":
                 title = "✅ இந்த வார Tip"
-            out.append("<p><strong>%s:</strong> %s</p>" % (title, clean(s[key])))
-        out.append("<p><strong>⚡ Vibe score:</strong> %s/10 | 🎨 %s | 🔢 %s</p>"
+            out.append('<p style="color:#1f2937"><strong>%s:</strong> %s</p>' % (title, clean(s[key])))
+        out.append('<p style="color:#1f2937"><strong>⚡ Vibe score:</strong> %s/10 | 🎨 %s | 🔢 %s</p>'
                    % (clean(s["score"]), clean(s["color"]), clean(s["number"])))
+        out.append("</div>")
     out.append("<p><em>%s<br>%s</em></p>" % (NOTES[day.toordinal() % len(NOTES)], BASE_NOTE))
     return "\n".join(out)
 
