@@ -1,12 +1,5 @@
 {
  "done": {
-  "2026-12-19:game-tricks": {
-   "title": "Free Fire India ரிவார்ட்ஸ்: எப்படி பெறுவது?",
-   "url": "https://nexttamil.in/?p=1003",
-   "id": 1003,
-   "status": "future",
-   "when": "2026-12-18T22:00:00"
-  },
   "2026-12-19:gold-rate": {
    "title": "Gold Rate Today Chennai: தங்கம் விலை (19 Dec)",
    "url": "https://nexttamil.in/gold-rate-today-chennai-2026-12-19/",
@@ -819,6 +812,13 @@
    "status": "draft",
    "when": "draft"
   },
+  "2026-12-25:ott-weekly": {
+   "title": "தமிழில் இந்த வாரம் OTT ரிலீஸ் (Dec 2026)",
+   "url": "https://nexttamil.in/?p=1469",
+   "id": 1469,
+   "status": "draft",
+   "when": "draft"
+  },
   "2026-12-25:tech-network": {
    "title": "Jio vs Vi 3999 Plan: பெஸ்ட் ரீசார்ஜ் எது?",
    "url": "https://nexttamil.in/?p=1461",
@@ -1430,7 +1430,8 @@
   "Jio vs Vi 3999 Plan: பெஸ்ட் ரீசார்ஜ் எது?",
   "Stranger Things ஸ்டார் திருமணம்: விவரம்",
   "இந்த வாரம் 13 தமிழ் படங்கள் ரிலீஸ்",
-  "C.P. Radhakrishnan tour விபரம் 2026"
+  "C.P. Radhakrishnan tour விபரம் 2026",
+  "தமிழில் இந்த வாரம் OTT ரிலீஸ் (Dec 2026)"
  ],
  "seeds": {
   "money-student": [
@@ -1984,6 +1985,9 @@
   ],
   "world-tamil": [
    "C.P. Radhakrishnan tour விபரம் 2026"
+  ],
+  "ott-weekly": [
+   "தமிழில் இந்த வாரம் OTT ரிலீஸ் (Dec 2026)"
   ]
  },
  "gold_last": {
