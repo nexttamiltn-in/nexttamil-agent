@@ -8,6 +8,7 @@ import json
 import math
 import os
 import random
+import re
 import sys
 
 from . import config, content, imagegen, llm
@@ -24,8 +25,12 @@ CARD_COLORS = [("#fff1f2", "#e11d48"), ("#eff6ff", "#2563eb"), ("#f0fdf4", "#16a
                ("#fefce8", "#a16207"), ("#faf5ff", "#9333ea"), ("#fff7ed", "#ea580c")]
 
 SYSTEM = ("You write a fun Tamil horoscope column for Gen Z readers, for entertainment only. "
-          "Write in Tamil script with everyday spoken-style words and a few common English words in English letters "
-          "(vibe, mood, scene, chill, crush). No Hindi or other languages. Positive, playful, kind. "
+          "Write every sentence in Tamil script, in youthful, casual spoken Tamil. "
+          "Never write Tamil words in English letters (no Thanglish). "
+          "At most one common English word per sentence (vibe, mood, scene, chill, crush, mass). "
+          "Good: 'உங்க crush கிட்ட இருந்து surprise message வரலாம்.' "
+          "Bad: 'Un crush kitta irunthu surprise message vara chance iruku.' "
+          "No Hindi or other languages. Positive, playful, kind. "
           "Never predict illness, death, accidents, breakups, exam results or money gains for sure. "
           "No investment, betting, medical or remedy/pooja advice. Return JSON only.")
 
@@ -194,6 +199,7 @@ def build_prompt(kind, label):
             'Each object: {"vibe": "3-5 word mood title", "love": "", "career": "", "money": "", "tip": "", '
             '"score": number 1-10, "color": "lucky colour in Tamil", "number": lucky number 1-9}.\n'
             "love, career, money, tip: %s each. Every sign must read differently; do not repeat jokes or phrases. "
+            "intro, vibe, love, career, money and tip must be in Tamil script, never in Thanglish. "
             "Talk about this %s only.") % (kind, label, ", ".join(n for _, n in RASI), length, period)
 
 
@@ -213,12 +219,22 @@ def valid(d):
     return not content.find_bad_tokens(json.dumps(d, ensure_ascii=False).replace('"', " "))
 
 
+def tamil_enough(d):
+    """Reject Thanglish drafts: English letters must stay a small part of the text."""
+    parts = [str(d.get("intro") or "")]
+    parts += [str(s[k]) for s in d["signs"] for k in ("vibe", "love", "career", "money", "tip")]
+    text = " ".join(parts)
+    latin = len(re.findall(r"[A-Za-z]", text))
+    tamil = len(re.findall(r"[\u0B80-\u0BFF]", text))
+    return tamil > 0 and latin <= 0.2 * (latin + tamil)
+
+
 def generate(kind, label):
     for _ in range(3):
         d = llm.generate_json(SYSTEM, build_prompt(kind, label), temperature=0.95)
-        if valid(d):
+        if valid(d) and tamil_enough(d):
             return d
-        print("   draft rejected (missing signs or wrong words), trying again")
+        print("   draft rejected (missing signs, wrong words or Thanglish), trying again")
     raise SystemExit("Could not get a clean rasi palan from Gemini")
 
 
