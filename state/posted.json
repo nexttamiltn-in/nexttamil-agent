@@ -1,33 +1,5 @@
 {
  "done": {
-  "2026-12-19:joke-weekly": {
-   "title": "தமிழ் நகைச்சுவை கதை: ஸ்மார்ட் பாட்டியும்",
-   "url": "https://nexttamil.in/?p=1031",
-   "id": 1031,
-   "status": "future",
-   "when": "2026-12-19T14:30:00"
-  },
-  "2026-12-19:mobile-tricks": {
-   "title": "நிலநடுக்கம் ஏற்பட காரணம் என்ன? 5 முக்கிய",
-   "url": "https://nexttamil.in/?p=1035",
-   "id": 1035,
-   "status": "future",
-   "when": "2026-12-19T16:45:00"
-  },
-  "2026-12-19:money-bank": {
-   "title": "Personal loan EMI கணக்கீடு: ₹5 லட்சம் பிளான்!",
-   "url": "https://nexttamil.in/?p=1025",
-   "id": 1025,
-   "status": "future",
-   "when": "2026-12-19T11:45:00"
-  },
-  "2026-12-19:next-invent": {
-   "title": "புதிய பாலூட்டி இனம்: மலைகளில் புது வரவு!",
-   "url": "https://nexttamil.in/?p=1001",
-   "id": 1001,
-   "status": "future",
-   "when": "2026-12-18T20:45:00"
-  },
   "2026-12-19:play-sports": {
    "title": "LA28 Olympic Games Football: நியூயார்க் அப்டேட்!",
    "url": "https://nexttamil.in/?p=1027",
@@ -839,6 +811,34 @@
    "id": 1506,
    "status": "draft",
    "when": "draft"
+  },
+  "2026-12-27:buzz-movies": {
+   "title": "Bollywood சர்ச்சை: Anubhav சின்ஹா கேள்வி",
+   "url": "https://nexttamil.in/?p=1515",
+   "id": 1515,
+   "status": "future",
+   "when": "2026-12-27T18:00:00"
+  },
+  "2026-12-27:pongal-daily": {
+   "title": "Pongal 2027 சிறப்பு ரெயில் விவரம்",
+   "url": "https://nexttamil.in/?p=1519",
+   "id": 1519,
+   "status": "draft",
+   "when": "draft"
+  },
+  "2026-12-27:trend-1": {
+   "title": "Erling Haaland மற்றும் Arsenal வீரர் அப்டேட்",
+   "url": "https://nexttamil.in/?p=1517",
+   "id": 1517,
+   "status": "draft",
+   "when": "draft"
+  },
+  "2026-12-27:world-tamil": {
+   "title": "Kashi Tamil Sangam: வாரணாசியில் தமிழ்!",
+   "url": "https://nexttamil.in/?p=1521",
+   "id": 1521,
+   "status": "draft",
+   "when": "draft"
   }
  },
  "seen": [
@@ -1082,7 +1082,13 @@
   "b7b3ef86f0453453",
   "faeaa07b696c8db2",
   "afa473c87cccd9c4",
-  "c979b383578cec1c"
+  "c979b383578cec1c",
+  "7e6210ac93e58c3c",
+  "086eb5692780febb",
+  "c1f1a6b76c664d1e",
+  "1603b214435a5099",
+  "c9c495adcc7ffa55",
+  "c0f718f907aaa570"
  ],
  "titles": [
   "Aston Villa vs Crystal Palace match update",
@@ -1444,7 +1450,11 @@
   "Airtel 5G plan: 5 பேர் பயன்படுத்தலாம்!",
   "SpiceJet சர்ச்சை: AAI நோட்டீஸ்",
   "Pongal Parisu Thoguppu 2027 update",
-  "போட்டி தேர்வு: பள்ளியிலேயே தொடங்குவது எப்படி?"
+  "போட்டி தேர்வு: பள்ளியிலேயே தொடங்குவது எப்படி?",
+  "Bollywood சர்ச்சை: Anubhav சின்ஹா கேள்வி",
+  "Erling Haaland மற்றும் Arsenal வீரர் அப்டேட்",
+  "Pongal 2027 சிறப்பு ரெயில் விவரம்",
+  "Kashi Tamil Sangam: வாரணாசியில் தமிழ்!"
  ],
  "seeds": {
   "money-student": [
@@ -1743,7 +1753,8 @@
    "NZ BAN ODI: தொடரை வென்றது எப்படி?",
    "Sydney Sweeney 2026: ஹவுஸ்மெய்ட் சீக்வல்",
    "Stranger Things ஸ்டார் திருமணம்: விவரம்",
-   "SpiceJet சர்ச்சை: AAI நோட்டீஸ்"
+   "SpiceJet சர்ச்சை: AAI நோட்டீஸ்",
+   "Erling Haaland மற்றும் Arsenal வீரர் அப்டேட்"
   ],
   "campus-jobs": [
    "TNPSC TANGEDCO Recruitment 2026: 1,166 காலிப்பணியிடங்கள்!",
@@ -1852,7 +1863,8 @@
    "இந்த வார ஓடிடி ரிலீஸ் 2026",
    "ஹூமா குரேஷி லுக் வைரல்: ஏர்போர்ட் ஸ்டைல்!",
    "சீக்வல் படங்கள் வெற்றி பெறுவது ஏன்?",
-   "இந்த வாரம் 13 தமிழ் படங்கள் ரிலீஸ்"
+   "இந்த வாரம் 13 தமிழ் படங்கள் ரிலீஸ்",
+   "Bollywood சர்ச்சை: Anubhav சின்ஹா கேள்வி"
   ],
   "govt-services": [
    "ஆதார் அட்டை முகவரி மாற்றம் ஆன்லைனில் செய்வது எப்படி?",
@@ -2000,13 +2012,15 @@
   ],
   "world-tamil": [
    "C.P. Radhakrishnan tour விபரம் 2026",
-   "போட்டி தேர்வு: பள்ளியிலேயே தொடங்குவது எப்படி?"
+   "போட்டி தேர்வு: பள்ளியிலேயே தொடங்குவது எப்படி?",
+   "Kashi Tamil Sangam: வாரணாசியில் தமிழ்!"
   ],
   "ott-weekly": [
    "தமிழில் இந்த வாரம் OTT ரிலீஸ் (Dec 2026)"
   ],
   "pongal-daily": [
-   "Pongal Parisu Thoguppu 2027 update"
+   "Pongal Parisu Thoguppu 2027 update",
+   "Pongal 2027 சிறப்பு ரெயில் விவரம்"
   ]
  },
  "gold_last": {
