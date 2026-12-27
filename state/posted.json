@@ -1,40 +1,5 @@
 {
  "done": {
-  "2026-12-19:play-sports": {
-   "title": "LA28 Olympic Games Football: நியூயார்க் அப்டேட்!",
-   "url": "https://nexttamil.in/?p=1027",
-   "id": 1027,
-   "status": "future",
-   "when": "2026-12-19T13:00:00"
-  },
-  "2026-12-19:tech-network": {
-   "title": "1+1 recharge offer: Jio, Airtel எது மாஸ்?",
-   "url": "https://nexttamil.in/?p=1007",
-   "id": 1007,
-   "status": "future",
-   "when": "2026-12-19T00:30:00"
-  },
-  "2026-12-19:tech-phones": {
-   "title": "iQOO 16s launch: ஜனவரி 7 அறிமுகம்!",
-   "url": "https://nexttamil.in/?p=1015",
-   "id": 1015,
-   "status": "future",
-   "when": "2026-12-19T05:30:00"
-  },
-  "2026-12-19:trend-1": {
-   "title": "Rohit Sharma captain சர்ச்சை: கவாஸ்கர் அதிரடி!",
-   "url": "https://nexttamil.in/?p=1009",
-   "id": 1009,
-   "status": "future",
-   "when": "2026-12-19T01:45:00"
-  },
-  "2026-12-19:trend-2": {
-   "title": "Anya Taylor-Joy: ஹாலிவுட் ராணியின் மேஜிக் லுக்!",
-   "url": "https://nexttamil.in/?p=1037",
-   "id": 1037,
-   "status": "future",
-   "when": "2026-12-19T18:00:00"
-  },
   "2026-12-19:world-weird": {
    "title": "Indian tourists பெயர் குறைகிறதா? என்ன உண்மை?",
    "url": "https://nexttamil.in/?p=999",
@@ -819,10 +784,45 @@
    "status": "future",
    "when": "2026-12-27T18:00:00"
   },
+  "2026-12-27:buzz-tv": {
+   "title": "சீரியல் நீடிப்பு ஏன்? தெரிந்து கொள்வோம்",
+   "url": "https://nexttamil.in/?p=1530",
+   "id": 1530,
+   "status": "draft",
+   "when": "draft"
+  },
+  "2026-12-27:campus-jobs": {
+   "title": "Career break comeback: 5 எளிய வழிகள்",
+   "url": "https://nexttamil.in/?p=1535",
+   "id": 1535,
+   "status": "draft",
+   "when": "draft"
+  },
+  "2026-12-27:cooking": {
+   "title": "2026 food trends: டேஸ்டி வைரல் ரெசிபிகள்!",
+   "url": "https://nexttamil.in/?p=1537",
+   "id": 1537,
+   "status": "draft",
+   "when": "draft"
+  },
+  "2026-12-27:mobile-tricks": {
+   "title": "UPI app-ல் தெரியாத 5 ரகசிய செட்டிங்ஸ்",
+   "url": "https://nexttamil.in/?p=1539",
+   "id": 1539,
+   "status": "draft",
+   "when": "draft"
+  },
   "2026-12-27:pongal-daily": {
    "title": "Pongal 2027 சிறப்பு ரெயில் விவரம்",
    "url": "https://nexttamil.in/?p=1519",
    "id": 1519,
+   "status": "draft",
+   "when": "draft"
+  },
+  "2026-12-27:tech-network": {
+   "title": "eSIM எப்படி வேலை செய்கிறது? முழு விவரம்",
+   "url": "https://nexttamil.in/?p=1533",
+   "id": 1533,
    "status": "draft",
    "when": "draft"
   },
@@ -1088,7 +1088,18 @@
   "c1f1a6b76c664d1e",
   "1603b214435a5099",
   "c9c495adcc7ffa55",
-  "c0f718f907aaa570"
+  "c0f718f907aaa570",
+  "0200a1c15e2ce827",
+  "83c1c7b4b486265c",
+  "22937a916a1485a0",
+  "2309fd966edd6948",
+  "59094fc790d5c6f4",
+  "a3618e09927eb685",
+  "25b0e877fe07a592",
+  "042fe326b482c295",
+  "1c55e4e4a875fea7",
+  "0a4f6541f3184b27",
+  "630b37118735e82e"
  ],
  "titles": [
   "Aston Villa vs Crystal Palace match update",
@@ -1454,7 +1465,12 @@
   "Bollywood சர்ச்சை: Anubhav சின்ஹா கேள்வி",
   "Erling Haaland மற்றும் Arsenal வீரர் அப்டேட்",
   "Pongal 2027 சிறப்பு ரெயில் விவரம்",
-  "Kashi Tamil Sangam: வாரணாசியில் தமிழ்!"
+  "Kashi Tamil Sangam: வாரணாசியில் தமிழ்!",
+  "சீரியல் நீடிப்பு ஏன்? தெரிந்து கொள்வோம்",
+  "eSIM எப்படி வேலை செய்கிறது? முழு விவரம்",
+  "Career break comeback: 5 எளிய வழிகள்",
+  "2026 food trends: டேஸ்டி வைரல் ரெசிபிகள்!",
+  "UPI app-ல் தெரியாத 5 ரகசிய செட்டிங்ஸ்"
  ],
  "seeds": {
   "money-student": [
@@ -1512,7 +1528,8 @@
    "Google Maps tricks",
    "Instagram hidden settings",
    "YouTube hidden features",
-   "privacy settings everyone should change"
+   "privacy settings everyone should change",
+   "UPI app tricks"
   ],
   "buzz-funfacts": [
    "origin of famous movie dialogues",
@@ -1553,10 +1570,12 @@
    "improve mobile network signal",
    "block spam calls",
    "data saving tips",
-   "recharge cashback offers - how to compare"
+   "recharge cashback offers - how to compare",
+   "eSIM basics"
   ],
   "tv-funfacts": [
-   "TV vs OTT habits of families"
+   "TV vs OTT habits of families",
+   "why serials get extended"
   ],
   "gov-services": [
    "Aadhaar update steps",
@@ -1618,7 +1637,8 @@
   "job-apply": [
    "work-from-home job scams to avoid",
    "documents needed for job applications",
-   "common interview questions"
+   "common interview questions",
+   "career-break comeback for women"
   ],
   "loan-guide": [
    "CIBIL score explained",
@@ -1733,7 +1753,8 @@
    "ஜியோ ரூ.199 பிளான் நீக்கம்: புதிய விலை?",
    "ரீசார்ஜ் கேஷ்பேக் ஆஃபர் 5 வழிகள்",
    "Jio vs Vi 3999 Plan: பெஸ்ட் ரீசார்ஜ் எது?",
-   "Airtel 5G plan: 5 பேர் பயன்படுத்தலாம்!"
+   "Airtel 5G plan: 5 பேர் பயன்படுத்தலாம்!",
+   "eSIM எப்படி வேலை செய்கிறது? முழு விவரம்"
   ],
   "trend-1": [
    "Primera Division புள்ளிப்பட்டியல்: மálaga நிலை என்ன?",
@@ -1772,7 +1793,8 @@
    "கிராம பஞ்சாயத்து செயலாளர் வேலைவாய்ப்பு 2026",
    "பட்டு வளர்ச்சி வேலைவாய்ப்பு 2026: எப்படி?",
    "Interview tips: முதல் கேள்விக்கு 4 மாஸ் பதில்!",
-   "JEE Main 2027 தேர்வு தேதி வெளியீடு"
+   "JEE Main 2027 தேர்வு தேதி வெளியீடு",
+   "Career break comeback: 5 எளிய வழிகள்"
   ],
   "buzz-tv": [
    "மெகா சீரியல் ரகசியம்: 1000 எபிசோட் வரை சீரியல் போவது ஏன்?",
@@ -1790,7 +1812,8 @@
    "TV vs OTT habits: குடும்பம் எதுக்கு ஓட்டு",
    "விஜய் டிவி புதிய சீரியல்: 2 புது என்ட்ரி!",
    "டிவி vs OTT: குடும்பங்கள் மாறுவது ஏன்?",
-   "Bigg Boss Tamil 9 போட்டியாளர்கள் அப்டேட்!"
+   "Bigg Boss Tamil 9 போட்டியாளர்கள் அப்டேட்!",
+   "சீரியல் நீடிப்பு ஏன்? தெரிந்து கொள்வோம்"
   ],
   "tech-phones": [
    "Portronics Beem 590 Projector: பட்ஜெட் விலையில் Full HD தியேட்டர்",
@@ -1826,7 +1849,8 @@
    "Instagram fame: உணவகங்கள் வெற்றி பெறுமா?",
    "இட்லி சாம்பார் கெட்டியாக செய்ய 5 சிம்பிள் டிப்ஸ்",
    "ரூ.3,000 ஸ்டிரீட் புட்: சாத்தியமா?",
-   "ஹோம்மேடு பானி பூரி ரெசிபி செய்வது எப்படி?"
+   "ஹோம்மேடு பானி பூரி ரெசிபி செய்வது எப்படி?",
+   "2026 food trends: டேஸ்டி வைரல் ரெசிபிகள்!"
   ],
   "health-women": [
    "மனநல மருத்துவர் யாருக்கு தேவை? தெரிந்து கொள்ளுங்கள்",
@@ -1954,7 +1978,8 @@
    "UPI எப்படி வேலை செய்யுது?",
    "YouTube ரகசிய செட்டிங்ஸ்: 5 மாஸ் டிப்ஸ்!",
    "GPS வேலை செய்வது எப்படி?",
-   "போன் பிரைவசி செட்டிங்ஸ்: மாற்ற வேண்டிய 5 வழிகள்"
+   "போன் பிரைவசி செட்டிங்ஸ்: மாற்ற வேண்டிய 5 வழிகள்",
+   "UPI app-ல் தெரியாத 5 ரகசிய செட்டிங்ஸ்"
   ],
   "trend-2": [
    "School Holiday Today: டிசம்பர் 9 பள்ளி விடுமுறை அப்டேட்!",
