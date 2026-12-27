@@ -73,6 +73,8 @@ jobs:
           START_TIME: ${{ vars.START_TIME }}
           END_TIME: ${{ vars.END_TIME }}
           DAILY_LIMIT: ${{ vars.DAILY_LIMIT }}
+          MAX_POSTS: ${{ vars.MAX_POSTS }}
+          ALLOW_EVERGREEN: ${{ vars.ALLOW_EVERGREEN }}
           RUN_BUDGET_MIN: ${{ vars.RUN_BUDGET_MIN }}
           GOLD_STRICT_GR: ${{ vars.GOLD_STRICT_GR }}
           GOLD_GR_TOLERANCE: ${{ vars.GOLD_GR_TOLERANCE }}
