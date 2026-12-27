@@ -1,82 +1,5 @@
 {
  "done": {
-  "2026-12-19:world-weird": {
-   "title": "Indian tourists பெயர் குறைகிறதா? என்ன உண்மை?",
-   "url": "https://nexttamil.in/?p=999",
-   "id": 999,
-   "status": "future",
-   "when": "2026-12-18T19:30:00"
-  },
-  "2026-12-20:bike-car": {
-   "title": "Triumph Trident 800 இந்திய விலை",
-   "url": "https://nexttamil.in/?p=1083",
-   "id": 1083,
-   "status": "future",
-   "when": "2026-12-20T14:15:00"
-  },
-  "2026-12-20:buzz-movies": {
-   "title": "OTT binge watching: மூளையில் என்ன நடக்கும்?",
-   "url": "https://nexttamil.in/?p=1075",
-   "id": 1075,
-   "status": "future",
-   "when": "2026-12-20T09:15:00"
-  },
-  "2026-12-20:buzz-tv": {
-   "title": "Sony Vizha சேனல் எண்: Airtel, Tata Play",
-   "url": "https://nexttamil.in/?p=1067",
-   "id": 1067,
-   "status": "future",
-   "when": "2026-12-20T04:15:00"
-  },
-  "2026-12-20:campus-jobs": {
-   "title": "Peer pressure சமாளிக்க 5 வழிகள்!",
-   "url": "https://nexttamil.in/?p=1065",
-   "id": 1065,
-   "status": "future",
-   "when": "2026-12-20T03:00:00"
-  },
-  "2026-12-20:cooking": {
-   "title": "லஞ்ச் பாக்ஸ் ரெசிபி: ஈஸி பன்னீர் சாதம்",
-   "url": "https://nexttamil.in/?p=1071",
-   "id": 1071,
-   "status": "future",
-   "when": "2026-12-20T06:45:00"
-  },
-  "2026-12-20:fashion": {
-   "title": "world fashion 9 புதிய கலெக்ஷன்ஸ்",
-   "url": "https://nexttamil.in/?p=1085",
-   "id": 1085,
-   "status": "future",
-   "when": "2026-12-20T15:30:00"
-  },
-  "2026-12-20:game-tricks": {
-   "title": "Esports player ஆவது எப்படி? 5 வழிகள்",
-   "url": "https://nexttamil.in/?p=1057",
-   "id": 1057,
-   "status": "future",
-   "when": "2026-12-19T22:00:00"
-  },
-  "2026-12-20:govt-services": {
-   "title": "ChatGPT முதலீட்டு மோசடி: ₹15.35 லட்சம்",
-   "url": "https://nexttamil.in/?p=1077",
-   "id": 1077,
-   "status": "future",
-   "when": "2026-12-20T10:30:00"
-  },
-  "2026-12-20:health-women": {
-   "title": "சரும பராமரிப்பு டிப்ஸ்: 5 தவறான எண்ணங்கள்",
-   "url": "https://nexttamil.in/?p=1073",
-   "id": 1073,
-   "status": "future",
-   "when": "2026-12-20T08:00:00"
-  },
-  "2026-12-20:home-gadgets": {
-   "title": "Home appliances: அமேசான் டாப் லிஸ்ட்!",
-   "url": "https://nexttamil.in/?p=1059",
-   "id": 1059,
-   "status": "future",
-   "when": "2026-12-19T23:15:00"
-  },
   "2026-12-20:mobile-tricks": {
    "title": "Instagram hidden settings: 5 ரகசிய டிப்ஸ்",
    "url": "https://nexttamil.in/?p=1087",
@@ -839,6 +762,83 @@
    "id": 1521,
    "status": "draft",
    "when": "draft"
+  },
+  "2026-12-28:buzz-movies": {
+   "title": "VFX வேலை செய்வது எப்படி? சினிமா மேஜிக் ரகசியம்",
+   "url": "https://nexttamil.in/?p=1549",
+   "id": 1549,
+   "status": "draft",
+   "when": "draft"
+  },
+  "2026-12-28:buzz-tv": {
+   "title": "டப்பிங் சீரியல் மமதைக்கு காரணம் என்ன?",
+   "url": "https://nexttamil.in/?p=1547",
+   "id": 1547,
+   "status": "draft",
+   "when": "draft"
+  },
+  "2026-12-28:campus-jobs": {
+   "title": "LinkedIn profile 5 டிப்ஸ்: வேலை வாய்ப்பு",
+   "url": "https://nexttamil.in/?p=1557",
+   "id": 1557,
+   "status": "draft",
+   "when": "draft"
+  },
+  "2026-12-28:cooking": {
+   "title": "திணை பொங்கல் செய்முறை: ஹோட்டல் ஸ்டைல் டேஸ்ட்!",
+   "url": "https://nexttamil.in/?p=1561",
+   "id": 1561,
+   "status": "draft",
+   "when": "draft"
+  },
+  "2026-12-28:mobile-tricks": {
+   "title": "AI chatbot எப்படி வேலை செய்கிறது? முழு விவரம்",
+   "url": "https://nexttamil.in/?p=1567",
+   "id": 1567,
+   "status": "draft",
+   "when": "draft"
+  },
+  "2026-12-28:money-bank": {
+   "title": "EMI கணக்கிடுவது எப்படி? ஈஸி டிப்ஸ்",
+   "url": "https://nexttamil.in/?p=1565",
+   "id": 1565,
+   "status": "draft",
+   "when": "draft"
+  },
+  "2026-12-28:next-invent": {
+   "title": "உலக சாதனை வரலாறு: நம்ப முடியாத தகவல்கள்",
+   "url": "https://nexttamil.in/?p=1551",
+   "id": 1551,
+   "status": "draft",
+   "when": "draft"
+  },
+  "2026-12-28:pongal-daily": {
+   "title": "பொங்கல் வங்கி விடுமுறை ஜனவரி 2027 விவரங்கள்",
+   "url": "https://nexttamil.in/?p=1559",
+   "id": 1559,
+   "status": "draft",
+   "when": "draft"
+  },
+  "2026-12-28:tech-network": {
+   "title": "Jio மற்றும் Vi ப்ரீபெய்ட் பிளான் கட்டணம் உயர்வு",
+   "url": "https://nexttamil.in/?p=1553",
+   "id": 1553,
+   "status": "draft",
+   "when": "draft"
+  },
+  "2026-12-28:trend-1": {
+   "title": "Reel வைரல் ஆவது எப்படி? 5 எளிய டிப்ஸ்",
+   "url": "https://nexttamil.in/?p=1555",
+   "id": 1555,
+   "status": "draft",
+   "when": "draft"
+  },
+  "2026-12-28:world-tamil": {
+   "title": "முன்னாள் மாணவர் சந்திப்பு: காலேஜ் Vibes 2026!",
+   "url": "https://nexttamil.in/?p=1563",
+   "id": 1563,
+   "status": "draft",
+   "when": "draft"
   }
  },
  "seen": [
@@ -1099,7 +1099,23 @@
   "042fe326b482c295",
   "1c55e4e4a875fea7",
   "0a4f6541f3184b27",
-  "630b37118735e82e"
+  "630b37118735e82e",
+  "c8aebc8f01e5f325",
+  "c8e04cca812421e2",
+  "a1707ad115d58b45",
+  "cffdc1404924ef53",
+  "21188192523cc4e4",
+  "6fe25052badfb10b",
+  "b16f54e054a54a58",
+  "38ee8eca93c67f98",
+  "0681d835b047bb97",
+  "0affe938b724c454",
+  "ab5e4d40416c20cf",
+  "6b1c4e20837dce73",
+  "05c06fb0f31ce44e",
+  "5fd4003a8217682b",
+  "01acdbac5e1e9296",
+  "6264e3224e194935"
  ],
  "titles": [
   "Aston Villa vs Crystal Palace match update",
@@ -1470,13 +1486,26 @@
   "eSIM எப்படி வேலை செய்கிறது? முழு விவரம்",
   "Career break comeback: 5 எளிய வழிகள்",
   "2026 food trends: டேஸ்டி வைரல் ரெசிபிகள்!",
-  "UPI app-ல் தெரியாத 5 ரகசிய செட்டிங்ஸ்"
+  "UPI app-ல் தெரியாத 5 ரகசிய செட்டிங்ஸ்",
+  "டப்பிங் சீரியல் மமதைக்கு காரணம் என்ன?",
+  "VFX வேலை செய்வது எப்படி? சினிமா மேஜிக் ரகசியம்",
+  "உலக சாதனை வரலாறு: நம்ப முடியாத தகவல்கள்",
+  "Jio மற்றும் Vi ப்ரீபெய்ட் பிளான் கட்டணம் உயர்வு",
+  "Reel வைரல் ஆவது எப்படி? 5 எளிய டிப்ஸ்",
+  "LinkedIn profile 5 டிப்ஸ்: வேலை வாய்ப்பு",
+  "பொங்கல் வங்கி விடுமுறை ஜனவரி 2027 விவரங்கள்",
+  "திணை பொங்கல் செய்முறை: ஹோட்டல் ஸ்டைல் டேஸ்ட்!",
+  "முன்னாள் மாணவர் சந்திப்பு: காலேஜ் Vibes 2026!",
+  "EMI கணக்கிடுவது எப்படி? ஈஸி டிப்ஸ்",
+  "AI chatbot எப்படி வேலை செய்கிறது? முழு விவரம்"
  ],
  "seeds": {
   "money-student": [
    "credit card traps"
   ],
-  "next-amazing": [],
+  "next-amazing": [
+   "weird world records"
+  ],
   "dec-howit": [
    "why the sky is blue",
    "how a rocket launches",
@@ -1486,7 +1515,8 @@
    "how Wi-Fi works",
    "how earthquakes happen",
    "how UPI works",
-   "how GPS works"
+   "how GPS works",
+   "how AI chatbots work"
   ],
   "spot-cooking": [
    "10-minute hostel recipes",
@@ -1536,7 +1566,8 @@
    "how film songs get made",
    "film music instruments facts",
    "OTT binge-watching psychology",
-   "why sequels work"
+   "why sequels work",
+   "how VFX works"
   ],
   "campus-career": [
    "skills that pay well"
@@ -1575,7 +1606,8 @@
   ],
   "tv-funfacts": [
    "TV vs OTT habits of families",
-   "why serials get extended"
+   "why serials get extended",
+   "dubbed serials craze"
   ],
   "gov-services": [
    "Aadhaar update steps",
@@ -1625,7 +1657,8 @@
    "idli dosa batter troubleshooting",
    "kids lunch box recipes",
    "tiffin sambar tricks",
-   "street food at home"
+   "street food at home",
+   "healthy millet dishes"
   ],
   "women-wellness": [
    "posture and back care at desk or kitchen",
@@ -1638,14 +1671,16 @@
    "work-from-home job scams to avoid",
    "documents needed for job applications",
    "common interview questions",
-   "career-break comeback for women"
+   "career-break comeback for women",
+   "LinkedIn profile tips"
   ],
   "loan-guide": [
    "CIBIL score explained",
    "what a good credit score means",
    "education loan steps",
    "loan app traps",
-   "prepayment and foreclosure basics"
+   "prepayment and foreclosure basics",
+   "how EMI is calculated"
   ],
   "fashion-women": [
    "kurti styling ideas",
@@ -1661,6 +1696,9 @@
    "design careers",
    "logo design basics",
    "UI design basics"
+  ],
+  "fb-trending": [
+   "why a song or reel goes viral"
   ]
  },
  "slot_titles": {
@@ -1698,7 +1736,8 @@
    "இந்தியா முதல் சாதனை: ஆச்சரியம்",
    "EV சார்ஜிங் நெட்வொர்க் விரிவாக்கம்!",
    "வயதை பின்னோக்கி நகர்த்துமா? ஸ்டான்போர்ட் ஆய்வு",
-   "சனி கிரகத்தின் நிலவு: ரியா கண்டுபிடிப்பு"
+   "சனி கிரகத்தின் நிலவு: ரியா கண்டுபிடிப்பு",
+   "உலக சாதனை வரலாறு: நம்ப முடியாத தகவல்கள்"
   ],
   "game-tricks": [
    "Free Fire, Roblox டவுன்லோட் மோடு: நவம்பர் டாப் கேம்ஸ் லிஸ்ட்!",
@@ -1754,7 +1793,8 @@
    "ரீசார்ஜ் கேஷ்பேக் ஆஃபர் 5 வழிகள்",
    "Jio vs Vi 3999 Plan: பெஸ்ட் ரீசார்ஜ் எது?",
    "Airtel 5G plan: 5 பேர் பயன்படுத்தலாம்!",
-   "eSIM எப்படி வேலை செய்கிறது? முழு விவரம்"
+   "eSIM எப்படி வேலை செய்கிறது? முழு விவரம்",
+   "Jio மற்றும் Vi ப்ரீபெய்ட் பிளான் கட்டணம் உயர்வு"
   ],
   "trend-1": [
    "Primera Division புள்ளிப்பட்டியல்: மálaga நிலை என்ன?",
@@ -1775,7 +1815,8 @@
    "Sydney Sweeney 2026: ஹவுஸ்மெய்ட் சீக்வல்",
    "Stranger Things ஸ்டார் திருமணம்: விவரம்",
    "SpiceJet சர்ச்சை: AAI நோட்டீஸ்",
-   "Erling Haaland மற்றும் Arsenal வீரர் அப்டேட்"
+   "Erling Haaland மற்றும் Arsenal வீரர் அப்டேட்",
+   "Reel வைரல் ஆவது எப்படி? 5 எளிய டிப்ஸ்"
   ],
   "campus-jobs": [
    "TNPSC TANGEDCO Recruitment 2026: 1,166 காலிப்பணியிடங்கள்!",
@@ -1794,7 +1835,8 @@
    "பட்டு வளர்ச்சி வேலைவாய்ப்பு 2026: எப்படி?",
    "Interview tips: முதல் கேள்விக்கு 4 மாஸ் பதில்!",
    "JEE Main 2027 தேர்வு தேதி வெளியீடு",
-   "Career break comeback: 5 எளிய வழிகள்"
+   "Career break comeback: 5 எளிய வழிகள்",
+   "LinkedIn profile 5 டிப்ஸ்: வேலை வாய்ப்பு"
   ],
   "buzz-tv": [
    "மெகா சீரியல் ரகசியம்: 1000 எபிசோட் வரை சீரியல் போவது ஏன்?",
@@ -1813,7 +1855,8 @@
    "விஜய் டிவி புதிய சீரியல்: 2 புது என்ட்ரி!",
    "டிவி vs OTT: குடும்பங்கள் மாறுவது ஏன்?",
    "Bigg Boss Tamil 9 போட்டியாளர்கள் அப்டேட்!",
-   "சீரியல் நீடிப்பு ஏன்? தெரிந்து கொள்வோம்"
+   "சீரியல் நீடிப்பு ஏன்? தெரிந்து கொள்வோம்",
+   "டப்பிங் சீரியல் மமதைக்கு காரணம் என்ன?"
   ],
   "tech-phones": [
    "Portronics Beem 590 Projector: பட்ஜெட் விலையில் Full HD தியேட்டர்",
@@ -1850,7 +1893,8 @@
    "இட்லி சாம்பார் கெட்டியாக செய்ய 5 சிம்பிள் டிப்ஸ்",
    "ரூ.3,000 ஸ்டிரீட் புட்: சாத்தியமா?",
    "ஹோம்மேடு பானி பூரி ரெசிபி செய்வது எப்படி?",
-   "2026 food trends: டேஸ்டி வைரல் ரெசிபிகள்!"
+   "2026 food trends: டேஸ்டி வைரல் ரெசிபிகள்!",
+   "திணை பொங்கல் செய்முறை: ஹோட்டல் ஸ்டைல் டேஸ்ட்!"
   ],
   "health-women": [
    "மனநல மருத்துவர் யாருக்கு தேவை? தெரிந்து கொள்ளுங்கள்",
@@ -1888,7 +1932,8 @@
    "ஹூமா குரேஷி லுக் வைரல்: ஏர்போர்ட் ஸ்டைல்!",
    "சீக்வல் படங்கள் வெற்றி பெறுவது ஏன்?",
    "இந்த வாரம் 13 தமிழ் படங்கள் ரிலீஸ்",
-   "Bollywood சர்ச்சை: Anubhav சின்ஹா கேள்வி"
+   "Bollywood சர்ச்சை: Anubhav சின்ஹா கேள்வி",
+   "VFX வேலை செய்வது எப்படி? சினிமா மேஜிக் ரகசியம்"
   ],
   "govt-services": [
    "ஆதார் அட்டை முகவரி மாற்றம் ஆன்லைனில் செய்வது எப்படி?",
@@ -1924,7 +1969,8 @@
    "சிட்டு நிதி பாதுகாப்பு: தெரிந்து கொள்ள வேண்டியவை",
    "Home loan rates 2026: முழு விவரம்",
    "லோன் முன்கூட்டியே கட்டுவது எப்படி?",
-   "இன்ஸ்டன்ட் லோன் ஆப் ஆபத்து: தப்பிக்க 5 வழிகள்"
+   "இன்ஸ்டன்ட் லோன் ஆப் ஆபத்து: தப்பிக்க 5 வழிகள்",
+   "EMI கணக்கிடுவது எப்படி? ஈஸி டிப்ஸ்"
   ],
   "play-sports": [
    "இந்திய கிரிக்கெட் அணி அப்டேட்: மேட்ச்கள், ஸ்கோர் கார்டு!",
@@ -1979,7 +2025,8 @@
    "YouTube ரகசிய செட்டிங்ஸ்: 5 மாஸ் டிப்ஸ்!",
    "GPS வேலை செய்வது எப்படி?",
    "போன் பிரைவசி செட்டிங்ஸ்: மாற்ற வேண்டிய 5 வழிகள்",
-   "UPI app-ல் தெரியாத 5 ரகசிய செட்டிங்ஸ்"
+   "UPI app-ல் தெரியாத 5 ரகசிய செட்டிங்ஸ்",
+   "AI chatbot எப்படி வேலை செய்கிறது? முழு விவரம்"
   ],
   "trend-2": [
    "School Holiday Today: டிசம்பர் 9 பள்ளி விடுமுறை அப்டேட்!",
@@ -2038,14 +2085,16 @@
   "world-tamil": [
    "C.P. Radhakrishnan tour விபரம் 2026",
    "போட்டி தேர்வு: பள்ளியிலேயே தொடங்குவது எப்படி?",
-   "Kashi Tamil Sangam: வாரணாசியில் தமிழ்!"
+   "Kashi Tamil Sangam: வாரணாசியில் தமிழ்!",
+   "முன்னாள் மாணவர் சந்திப்பு: காலேஜ் Vibes 2026!"
   ],
   "ott-weekly": [
    "தமிழில் இந்த வாரம் OTT ரிலீஸ் (Dec 2026)"
   ],
   "pongal-daily": [
    "Pongal Parisu Thoguppu 2027 update",
-   "Pongal 2027 சிறப்பு ரெயில் விவரம்"
+   "Pongal 2027 சிறப்பு ரெயில் விவரம்",
+   "பொங்கல் வங்கி விடுமுறை ஜனவரி 2027 விவரங்கள்"
   ]
  },
  "gold_last": {
