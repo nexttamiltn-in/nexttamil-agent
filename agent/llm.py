@@ -10,12 +10,13 @@ import requests
 from . import config
 
 API = "https://generativelanguage.googleapis.com/v1beta"
-# '-latest' aliases always point to the current flash model, so they survive model retirements
-DEFAULT_MODELS = ["gemini-flash-latest", "gemini-flash-lite-latest", "gemini-2.5-flash", "gemini-2.5-flash-lite"]
+# tried in this order: full flash models first (longer articles), lite models as backup
+DEFAULT_MODELS = ["gemini-flash-latest", "gemini-3.8-flash", "gemini-3.6-flash",
+                  "gemini-flash-lite-latest", "gemini-3.5-flash-lite"]
 DEADLINE = None     # set by main.py for every post: time.monotonic() value after which we give up
 DEAD = {}           # model -> reason: never try again during this run (404, daily quota finished, 403)
-COOL = {}           # model -> time.monotonic() until which we skip it (per-minute limits)
-GOOD = [None]       # last model that worked: tried first next time
+COOL = {}           # model -> time.monotonic() until which we skip it (limits, overload, timeout)
+GOOD = [None]       # last model that worked (only used for the log line)
 
 
 class LLMError(Exception):
@@ -41,8 +42,9 @@ def _discover_models():
         r.raise_for_status()
         names = [m["name"].split("/")[-1] for m in r.json().get("models", [])
                  if "generateContent" in m.get("supportedGenerationMethods", [])]
-        flash = [n for n in names if "flash" in n and not any(x in n for x in ("image", "tts", "live", "exp", "audio", "omni"))]
-        flash.sort(key=lambda n: (0 if "latest" in n else 1, n), reverse=False)
+        skip = ("image", "tts", "live", "exp", "audio", "omni", "2.0", "2.5")
+        flash = [n for n in names if "flash" in n and not any(x in n for x in skip)]
+        flash.sort(key=lambda n: (0 if "latest" in n else 1, n))
         return flash[:5]
     except Exception:
         return []
@@ -63,19 +65,17 @@ def _parse(text):
 def _call_model(model, system, prompt, temperature, retries):
     """Returns (ok, result_or_error_text)."""
     gen = {"temperature": temperature, "topP": 0.95, "maxOutputTokens": 8192, "responseMimeType": "application/json"}
-    if "2.5" in model:
-        gen["thinkingConfig"] = {"thinkingBudget": 0}
     last = "no attempt made"
     for attempt in range(retries):
         _check_deadline()
         payload = {"systemInstruction": {"parts": [{"text": system}]},
                    "contents": [{"role": "user", "parts": [{"text": prompt}]}], "generationConfig": gen}
         try:
-            r = requests.post("%s/models/%s:generateContent?key=%s" % (API, model, _key()), json=payload, timeout=180)
+            r = requests.post("%s/models/%s:generateContent?key=%s" % (API, model, _key()), json=payload, timeout=90)
         except requests.RequestException as e:
-            last = "%s network error: %s" % (model, e)
-            time.sleep(5 * (attempt + 1))
-            continue
+            last = "%s network error: %s" % (model, type(e).__name__)   # never print the URL (it has the key)
+            COOL[model] = time.monotonic() + 180                        # slow model -> move to the next one
+            break
         if r.status_code == 200:
             try:
                 cands = r.json().get("candidates") or []
@@ -98,17 +98,18 @@ def _call_model(model, system, prompt, temperature, retries):
             COOL[model] = time.monotonic() + 75
             break                         # per-minute limit -> use another model now, come back later
         if r.status_code in (500, 502, 503, 504):
-            time.sleep(6 * (2 ** attempt) + random.random() * 3)   # overloaded -> short back-off
-            continue
-        if r.status_code == 400 and "thinking" in body.lower() and "thinkingConfig" in gen:
-            gen.pop("thinkingConfig", None)
-            continue
+            if attempt + 1 < retries:
+                time.sleep(6 + random.random() * 3)   # overloaded -> one short retry
+                continue
+            COOL[model] = time.monotonic() + 120      # still overloaded -> skip it for 2 minutes
+            break
         break   # other 400: this model will not work for this request
     return False, last
 
 
 def generate_json(system, prompt, temperature=0.85, retries=2):
-    configured = list(config.GEMINI_MODELS) or list(DEFAULT_MODELS)
+    configured = [m for m in (config.GEMINI_MODELS or []) if "2.5" not in m and "2.0" not in m]
+    configured = configured or list(DEFAULT_MODELS)
     tried, last, discovered = [], "no model was tried", None
     for _round in range(3):
         for batch in ("configured", "discovered"):
@@ -118,8 +119,6 @@ def generate_json(system, prompt, temperature=0.85, retries=2):
                 if discovered is None:
                     discovered = _discover_models()
                 models = [m for m in discovered if m not in configured]
-            if GOOD[0] in models:
-                models = [GOOD[0]] + [m for m in models if m != GOOD[0]]
             for model in models:
                 if model in DEAD or COOL.get(model, 0) > time.monotonic():
                     continue
