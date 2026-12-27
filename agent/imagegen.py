@@ -1,4 +1,4 @@
-"""Branded 1280x720 feature image rendered with headless Chromium (perfect Tamil shaping + emoji)."""
+"""Branded 2560x1440 feature image (1280x720 design at 2x) rendered with headless Chromium (Tamil shaping + emoji)."""
 import base64
 import hashlib
 import html
@@ -13,9 +13,9 @@ LOGO = os.path.join(ROOT, "assets", "logo.png")
 
 # (background, sticker corner radius, sticker tilt). __C1__/__C2__ = category colours.
 THEMES = [
-    # 1. glow + grid (the original look)
-    ("radial-gradient(760px 560px at 96% 4%,__C1__8c,transparent 62%),radial-gradient(700px 560px at -4% 106%,__C2__73,transparent 60%),"
-     "repeating-linear-gradient(0deg,#ffffff0b 0 1px,transparent 1px 56px),repeating-linear-gradient(90deg,#ffffff0b 0 1px,transparent 1px 56px),#120e1d", "70px", 6),
+    # 1. clean gradient + grid (no glow)
+    ("repeating-linear-gradient(0deg,#ffffff0b 0 1px,transparent 1px 56px),repeating-linear-gradient(90deg,#ffffff0b 0 1px,transparent 1px 56px),"
+     "linear-gradient(135deg,#120e1d 55%,__C1__)", "70px", 6),
     # 2. blue with rings
     ("repeating-radial-gradient(circle at 84% 48%,transparent 0 70px,#ffffff14 70px 73px),linear-gradient(120deg,#06122e,#0d3b8a)", "50%", 0),
     # 3. red diagonal breaking-news stripes
@@ -33,13 +33,17 @@ ICONS = ['M9.101 23.691v-7.98H6.627v-3.667h2.474v-1.58c0-4.085 1.848-5.978 5.858
 HOOKS = ("🔥 மிஸ் பண்ணாதீங்க!", "👀 இதை கவனிச்சீங்களா?", "⚡ உடனே தெரிஞ்சுக்கோங்க", "📢 முக்கிய அப்டேட்")
 SAD = ("உயிரிழ", "பலி", "மரணம்", "காலமானார்", "விபத்து", "கொலை", "தற்கொலை", "வெள்ளம்", "நிலநடுக்கம்")  # no hook on these
 
+# crisp white edge around the logo (zero blur)
+EDGE = ("drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff) "
+        "drop-shadow(0 2px 0 #fff) drop-shadow(0 -2px 0 #fff)")
+
 _HEAD = "<div style='left:56px;top:30px'>__LOGOTEXT__</div><div class=p style='right:56px;top:46px;background:%s;color:%s'>__CAT__</div>"
 # (body style, content, chip background, chip text, footer colour, hook top)
 NEW = [
     ("background:radial-gradient(#0002 4px,transparent 5px) 0 0/36px 36px,#ffd60a",
      "<div style='left:60px;top:160px;width:830px;height:440px;background:#fff;border:6px solid #111;border-radius:36px;box-shadow:18px 18px 0 #111'></div><h1 data-max='310' style='left:105px;top:245px;width:750px;color:#111'>__HEADLINE__</h1><div style='right:50px;top:220px;font-size:270px;transform:rotate(12deg)'>__EMOJI__</div>",
      "#111", "#fff", "#111", 134),
-    ("background:radial-gradient(circle at 10% 15%,#ff5ea8,transparent 45%),radial-gradient(circle at 90% 20%,#38e1ff,transparent 50%),radial-gradient(circle at 60% 110%,#ffb03a,transparent 55%),#8b5cf6",
+    ("background:linear-gradient(135deg,#ff5ea8,#8b5cf6)",
      "<div style='left:0;width:1280px;top:110px;text-align:center;font-size:160px'>__EMOJI__</div><h1 data-max='240' style='left:100px;top:385px;width:1080px;text-align:center;text-shadow:5px 6px 0 #111'>__HEADLINE__</h1>",
      "#fff", "#8b5cf6", "#111", 290),
     ("background:#1d4ed8",
@@ -75,16 +79,16 @@ body{position:relative;color:#fff;font-family:'Anek Tamil','Noto Sans Tamil','No
 .wrap{position:absolute;inset:0;padding:44px 56px;display:flex;flex-direction:column}
 .top{display:flex;justify-content:space-between;align-items:center}
 .logo{height:110px;display:flex;align-items:center}
-.logo img{height:104px;width:auto;max-width:440px;object-fit:contain;display:block;filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 2px #fff) drop-shadow(0 0 8px #fff)}
+.logo img{height:104px;width:auto;max-width:440px;object-fit:contain;display:block;filter:__EDGE__}
 .wm{font-size:44px;font-weight:800;background:linear-gradient(135deg,#ff2e63,#ff8a00);-webkit-background-clip:text;background-clip:text;color:transparent}
-.chip{background:linear-gradient(135deg,__C1__,__C2__);font-weight:800;font-size:31px;padding:10px 28px;border-radius:999px;border:3px solid rgba(255,255,255,.4);box-shadow:0 10px 30px rgba(0,0,0,.4)}
+.chip{background:linear-gradient(135deg,__C1__,__C2__);font-weight:800;font-size:31px;padding:10px 28px;border-radius:999px;border:3px solid rgba(255,255,255,.4)}
 .mid{flex:1;display:flex;align-items:center}
 .txt{width:770px}
 .bar{width:120px;height:11px;border-radius:11px;background:linear-gradient(90deg,__C1__,#ffd23f);margin-bottom:24px}
-h1{font-size:__FS__px;line-height:1.3;font-weight:800;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;text-shadow:0 5px 28px rgba(0,0,0,.55)}
-.sticker{position:absolute;right:78px;top:178px;width:340px;height:340px;border-radius:__RAD__;background:linear-gradient(135deg,__C1__,__C2__);border:9px solid #fff;transform:rotate(__ROT__deg);box-shadow:0 24px 60px rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;font-size:190px;line-height:1}
+h1{font-size:__FS__px;line-height:1.3;font-weight:800;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.sticker{position:absolute;right:78px;top:178px;width:340px;height:340px;border-radius:__RAD__;background:linear-gradient(135deg,__C1__,__C2__);border:9px solid #fff;transform:rotate(__ROT__deg);display:flex;align-items:center;justify-content:center;font-size:190px;line-height:1}
 .bot{display:flex;justify-content:space-between;align-items:center}
-.btn{background:#ffd23f;color:#17101f;font-weight:800;font-size:30px;padding:14px 34px;border-radius:999px;box-shadow:0 10px 30px rgba(255,210,63,.3)}
+.btn{background:#ffd23f;color:#17101f;font-weight:800;font-size:30px;padding:14px 34px;border-radius:999px}
 .soc{display:flex;align-items:center;gap:14px;font-size:34px;font-weight:800}
 .soc svg{width:40px;height:40px;fill:currentColor}
 </style></head><body>
@@ -136,8 +140,8 @@ def build_html(cat_slug, headline, emoji, design=0):
         src = _logo_src()
         logo = '<img src="%s" alt="">' % src
         logotext = ('<img src="%s" alt="" style="height:88px;max-width:420px;object-fit:contain;display:block;'
-                    'filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 2px #fff) drop-shadow(0 0 8px #fff)">' % src)
-    values = {"__C1__": cat["c1"], "__C2__": cat["c2"], "__FS__": str(_font_size(headline)),
+                    'filter:%s">' % (src, EDGE))
+    values = {"__C1__": cat["c1"], "__C2__": cat["c2"], "__FS__": str(_font_size(headline)), "__EDGE__": EDGE,
               "__LOGO__": logo, "__LOGOTEXT__": logotext, "__SOCIAL__": _social(),
               "__CAT__": html.escape("%s %s" % (cat["emoji"], cat["label"])),
               "__EMOJI__": html.escape((emoji or cat["emoji"]).strip()[:4]),
@@ -171,7 +175,8 @@ class ImageMaker:
         from playwright.sync_api import sync_playwright
         self._pw = sync_playwright().start()
         self._browser = self._pw.chromium.launch(args=["--no-sandbox"])
-        self._page = self._browser.new_page(viewport={"width": 1280, "height": 720})
+        # same 1280x720 design, drawn at 2x = 2560x1440
+        self._page = self._browser.new_page(viewport={"width": 1280, "height": 720}, device_scale_factor=2)
         self._bag, self._last = [], None
         return self
 
@@ -199,4 +204,4 @@ class ImageMaker:
             pass
         self._page.wait_for_timeout(400)
         self._page.evaluate(FIT)
-        return self._page.screenshot(type="jpeg", quality=88)
+        return self._page.screenshot(type="jpeg", quality=93)
