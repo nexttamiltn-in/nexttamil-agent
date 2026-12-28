@@ -10,13 +10,26 @@ CHECKER = "You are a strict news fact checker. Reply with one JSON object only."
 def review(data, item, mode, today, old_titles):
     """Return (True, "") to publish, or (False, reason) to keep as draft."""
     try:
-        if not item or mode.get("kind") not in ("news", "trends"):
-            return False, "no single news source (needs a human check)"
-
         title = data["title"].lower()
         for t in old_titles[-200:]:
             if difflib.SequenceMatcher(None, title, t.lower()).ratio() > 0.65:
                 return False, "too similar to an earlier post: " + t
+
+        if mode.get("key") == "OTT":
+            return False, "OTT list needs a human check"
+
+        if not item or mode.get("kind") not in ("news", "trends"):
+            r = llm.generate_json(CHECKER, (
+                "TODAY: %s\n\nARTICLE:\n%s\n\n"
+                "This article has no news source. Fail it if ANY of these is true: a fact is wrong or doubtful; "
+                "it presents recent news, a rumour, a price or a date you cannot be sure of as fact; "
+                "it has broken or meaningless Tamil; it is mostly filler or repetition.\n"
+                'Return {"pass": true or false, "problem": "short reason"}')
+                % (today.isoformat(), (data["title"] + "\n" + content.text_of(data["body_html"]))[:8000]))
+            if isinstance(r, dict) and r.get("pass") is True:
+                # main.py publishes this reason, except money, jobs, health and sensitive posts
+                return False, "no single news source (needs a human check)"
+            return False, "fact check failed: " + str((r or {}).get("problem", ""))[:200]
 
         lang = "ta" if re.search("[\u0b80-\u0bff]", item["title"]) else "en"
         matches = sources.google_news(item["title"], lang, limit=10, when="2d")
