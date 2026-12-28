@@ -19,6 +19,11 @@ def review(data, item, mode, today, old_titles):
             if difflib.SequenceMatcher(None, title, t.lower()).ratio() > 0.65:
                 return False, "too similar to an earlier post: " + t
 
+        if mode.get("feed"):
+            whole = (data["title"] + " " + data.get("meta_description", "") + " " + data["body_html"]).lower()
+            if any(w in whole for w in ("cineulagam", "cine ulagam", "சினிஉலகம்", "சினி உலகம்", "lankasri", "லங்காசிறி")):
+                return False, "the source's name is still in the article"
+
         if mode.get("key") == "OTT":
             return False, "OTT list needs a human check"
 
