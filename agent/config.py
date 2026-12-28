@@ -309,3 +309,18 @@ ORDER = ["world-weird", "next-invent", "game-tricks", "home-gadgets", "tech-netw
 # Posts on these modes get a "confirm on the official website" note (jobs, loans, government services)
 OFFICIAL_MODES = {JOB_APPLY["id"], LOAN_GUIDE["id"], GOV_SERVICES["id"], "job-tn", "job-tn-ta", "bank-news",
                   "govt-update", "govt-update-ta", JOBS_MODE["id"]}
+
+# ---- cinema news: one source is enough; crime / court / suicide stories are not skipped ----
+CINEMA_IDS = {"buzz-movies-ta", "buzz-movies-en", "cine-review", "cine-actors", "cine-interview"}
+CINEMA_RULES = """
+
+CINEMA NEWS COLUMN - these rules replace rules 6 and 10 and the 'no allegations' part of rule 3:
+- Court, police and death news about film people may be written. Do not skip it.
+- Report only what the source says and name the publication. An accusation is an accusation: use 'புகார்', 'குற்றச்சாட்டு', 'தகவல்களின்படி'. Never say or suggest that anyone is guilty.
+- Suicide: never mention the method, place, note or a guessed reason. End with: மன அழுத்தத்தில் இருந்தால் Tele-MANAS 14416-ஐ அழையுங்கள்.
+- Never name or describe victims of sexual crimes or anyone under 18.
+- If the facts are few, write a short post. Do not pad."""
+for _slot in SLOTS:
+    for _m in _slot["modes"]:
+        if _m["id"] in CINEMA_IDS:
+            _m.update(cinema=True, extra_rules=CINEMA_RULES)
