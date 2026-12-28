@@ -1,33 +1,5 @@
 {
  "done": {
-  "2026-12-20:money-bank": {
-   "title": "லோன் ஆப் மோசடி: தப்பிக்க 5 வழிகள்",
-   "url": "https://nexttamil.in/?p=1079",
-   "id": 1079,
-   "status": "future",
-   "when": "2026-12-20T11:45:00"
-  },
-  "2026-12-20:next-invent": {
-   "title": "NASA விண்வெளி பிளான்: புதிய மாற்றம்!",
-   "url": "https://nexttamil.in/?p=1055",
-   "id": 1055,
-   "status": "future",
-   "when": "2026-12-19T20:45:00"
-  },
-  "2026-12-20:play-sports": {
-   "title": "IPL ஏலம் எப்படி நடக்கிறது? தெரிஞ்சுக்கங்க",
-   "url": "https://nexttamil.in/?p=1081",
-   "id": 1081,
-   "status": "future",
-   "when": "2026-12-20T13:00:00"
-  },
-  "2026-12-20:tech-network": {
-   "title": "ஜியோ பட்ஜெட் ரீசார்ஜ்: மிடில் கிளாஸ் பிளான்!",
-   "url": "https://nexttamil.in/?p=1061",
-   "id": 1061,
-   "status": "future",
-   "when": "2026-12-20T00:30:00"
-  },
   "2026-12-20:tech-phones": {
    "title": "செயற்கை நுண்ணறிவு வேலைவாய்ப்பு குறையுமா?",
    "url": "https://nexttamil.in/?p=1069",
@@ -791,6 +763,34 @@
    "status": "draft",
    "when": "draft"
   },
+  "2026-12-28:cu-1": {
+   "title": "Irandu Vaanam memes: பாக்ஸ் ஆபிஸில் செம்ம ஹிட்!",
+   "url": "https://nexttamil.in/?p=1583",
+   "id": 1583,
+   "status": "draft",
+   "when": "draft"
+  },
+  "2026-12-28:cu-2": {
+   "title": "Love Bite Box Office: 10 நாளில் வசூல் எவ்ளோ?",
+   "url": "https://nexttamil.in/?p=1585",
+   "id": 1585,
+   "status": "draft",
+   "when": "draft"
+  },
+  "2026-12-28:cu-3": {
+   "title": "கார்த்திகை தீபம் சீரியல் முடியப்போகிறதா?",
+   "url": "https://nexttamil.in/?p=1587",
+   "id": 1587,
+   "status": "draft",
+   "when": "draft"
+  },
+  "2026-12-28:jobs-fixed": {
+   "title": "Madras High Court Jobs 2026: 143",
+   "url": "https://nexttamil.in/?p=1589",
+   "id": 1589,
+   "status": "draft",
+   "when": "draft"
+  },
   "2026-12-28:mobile-tricks": {
    "title": "AI chatbot எப்படி வேலை செய்கிறது? முழு விவரம்",
    "url": "https://nexttamil.in/?p=1567",
@@ -1123,7 +1123,17 @@
   "67425b014d88c662",
   "a1bb43d9066dfd3a",
   "0bba9657073a2da5",
-  "5cf76fd0590a2070"
+  "5cf76fd0590a2070",
+  "196705359bf961db",
+  "539a1d09f4df8b90",
+  "6f0b06b4b72494f1",
+  "83a3638147e73f9f",
+  "821b547d74c3f545",
+  "6459c1694acb8357",
+  "6cd32f156f1343c0",
+  "56e004bb6355c43a",
+  "52ded2cc6b2ee279",
+  "4455f0d5474fb514"
  ],
  "titles": [
   "Aston Villa vs Crystal Palace match update",
@@ -1506,7 +1516,11 @@
   "முன்னாள் மாணவர் சந்திப்பு: காலேஜ் Vibes 2026!",
   "EMI கணக்கிடுவது எப்படி? ஈஸி டிப்ஸ்",
   "AI chatbot எப்படி வேலை செய்கிறது? முழு விவரம்",
-  "விஜய் சேதுபதி டாக்டர் பட்டம்: கெத்து காட்டும்"
+  "விஜய் சேதுபதி டாக்டர் பட்டம்: கெத்து காட்டும்",
+  "Irandu Vaanam memes: பாக்ஸ் ஆபிஸில் செம்ம ஹிட்!",
+  "Love Bite Box Office: 10 நாளில் வசூல் எவ்ளோ?",
+  "கார்த்திகை தீபம் சீரியல் முடியப்போகிறதா?",
+  "Madras High Court Jobs 2026: 143"
  ],
  "seeds": {
   "money-student": [
@@ -2089,7 +2103,8 @@
   "jobs-fixed": [
    "TNRD வேலைவாய்ப்பு 2026: 1999 காலியிடங்கள்!",
    "TNPSC CTS 2026 வேலைவாய்ப்பு",
-   "TNPSC Group 4 தேர்வு 2026"
+   "TNPSC Group 4 தேர்வு 2026",
+   "Madras High Court Jobs 2026: 143"
   ],
   "world-tamil": [
    "C.P. Radhakrishnan tour விபரம் 2026",
@@ -2107,6 +2122,15 @@
   ],
   "cinema-stars": [
    "விஜய் சேதுபதி டாக்டர் பட்டம்: கெத்து காட்டும்"
+  ],
+  "cu-1": [
+   "Irandu Vaanam memes: பாக்ஸ் ஆபிஸில் செம்ம ஹிட்!"
+  ],
+  "cu-2": [
+   "Love Bite Box Office: 10 நாளில் வசூல் எவ்ளோ?"
+  ],
+  "cu-3": [
+   "கார்த்திகை தீபம் சீரியல் முடியப்போகிறதா?"
   ]
  },
  "gold_last": {
@@ -2139,10 +2163,6 @@
   10,
   5,
   28,
-  6,
-  24,
-  26,
-  7,
-  4
+  6
  ]
 }
