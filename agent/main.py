@@ -123,8 +123,14 @@ def write(slot, mode, item, seed, state, today, vdata=None):
     prompt = prompts.build(config.CATS[slot["cat"]]["label"], mode, item, seed, state["titles"][-40:],
                            today.isoformat(), target, data=vdata)
     feedback, best = "", None
-    for attempt in range(2):
-        data = llm.generate_json(prompts.SYSTEM, prompt + feedback)
+    for attempt in range(3):
+        try:
+            data = llm.generate_json(prompts.SYSTEM, prompt + feedback)
+        except Exception as e:
+            if best:
+                print("   retry failed:", e)
+                break
+            raise
         if not isinstance(data, dict):
             feedback = "\n\nReturn a single JSON object."
             continue
@@ -137,21 +143,21 @@ def write(slot, mode, item, seed, state, today, vdata=None):
             feedback = "\n\nYOUR LAST ANSWER HAD PROBLEMS. Fix them and return the complete JSON again: " + "; ".join(hard)
             continue
         wc = content.word_count(data["body_html"])
-        notes = []
         bad = content.find_bad_tokens(content.fields_text(data))
-        if bad:
-            print("   words in another language/script:", ", ".join(bad[:8]))
-            notes.append("These words are NOT Tamil or English: %s. Rewrite every sentence that contains them using ONLY Tamil script and plain English letters (A-Z): no Hindi, no other language, no accented letters." % ", ".join(bad[:12]))
-        cand = content.fix_fields(copy.deepcopy(data)) if bad else data      # safety-net cleaned copy
-        if best is None or wc > best[1]:
-            best = (cand, wc, soft)
-        if not notes:
+        cand = content.fix_fields(copy.deepcopy(data)) if bad else data
+        rank = (not bad, wc)          # clean first, then length
+        if best is None or rank > best[1]:
+            best = (cand, rank, soft)
+        if not bad:
             break
-        feedback = "\n\n" + " ".join(notes) + " Keep every other rule."
+        print("   words in another language/script:", ", ".join(bad[:8]))
+        feedback = ("\n\nThese words are NOT Tamil or English: %s. Rewrite every sentence that contains them "
+                    "using ONLY Tamil script and plain English letters (A-Z). Keep every other rule." % ", ".join(bad[:12]))
     if not best:
         return None
-    data, wc, soft = best
+    data, rank, soft = best
     data = content.fix_fields(data)
+    data["_foreign"] = not rank[0]
     kw = data["focus_keyword"].strip()
     if "title" in soft and len(kw) + len(data["title"]) + 2 <= content.TITLE_MAX:
         data["title"] = "%s: %s" % (kw, data["title"])
@@ -492,12 +498,23 @@ def run(mode_name, only, force):
                     r = None                                     # SEO UPDATE: the weekly OTT page is UPDATED instead of making a new one
                     if m.get("key") != "GOLD" and payload["status"] != "draft":
                         passed, why = gate.review(data, item, m, today, state["titles"])
+                        # publish evergreen posts that are held only for having no news source
+                        if (not passed and "no single news source" in why and not item
+                                and not m.get("health") and not m.get("sensitive")
+                                and not any(w in slot["id"] for w in ("money", "jobs"))):
+                            passed = True
                         if not passed:
                             print("   HELD AS DRAFT:", why)
                             payload["status"] = "draft"
                             payload.pop("date_gmt", None)
                             if m.get("key") == "OTT":
                                 payload["slug"] = slug + "-draft"
+                    if data.get("_foreign") and m.get("key") != "GOLD":
+                        print("   HELD AS DRAFT: foreign words remained after retries")
+                        payload["status"] = "draft"
+                        payload.pop("date_gmt", None)
+                        if m.get("key") == "OTT":
+                            payload["slug"] = slug + "-draft"
                     if m.get("key") == "OTT" and payload["status"] != "draft":
                         kind_, old_ = wp.find_by_slug(slug)
                         if kind_ == "posts" and old_:
