@@ -125,7 +125,7 @@ def write(slot, mode, item, seed, state, today, vdata=None):
     feedback, best = "", None
     for attempt in range(3):
         try:
-            data = llm.generate_json(prompts.SYSTEM, prompt + feedback)
+            data = llm.generate_json(prompts.SYSTEM + mode.get("extra_rules", ""), prompt + feedback)
         except Exception as e:
             if best:
                 print("   retry failed:", e)
