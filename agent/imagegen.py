@@ -269,10 +269,15 @@ class ImageMaker:
         except Exception:
             pass
 
+    def use_bag(self, bag):
+        """Unused designs carried over from earlier runs."""
+        self._bag = bag
+
     def _pick(self):
         """Random order; every design is used once before any repeats."""
         if not self._bag:
-            self._bag = random.sample(range(len(THEMES) + len(NEW)), len(THEMES) + len(NEW))
+            # extend in place, so the list saved in the state file stays the same object
+            self._bag.extend(random.sample(range(len(THEMES) + len(NEW)), len(THEMES) + len(NEW)))
             if self._bag[-1] == self._last:
                 self._bag.reverse()
         self._last = self._bag.pop()
