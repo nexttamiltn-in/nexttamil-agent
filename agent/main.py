@@ -111,7 +111,7 @@ def validate(d, floor, src_texts):
     return hard, soft
 
 
-def write(slot, mode, item, seed, state, today, vdata=None):
+def write(slot, mode, item, seed, state, today, vdata=None, note=""):
     """vdata = VERIFIED DATA text for the priority columns (gold, OTT, jobs). Never produced by the AI."""
     fixed = mode.get("kind") == "fixed"
     if fixed:
@@ -121,7 +121,7 @@ def write(slot, mode, item, seed, state, today, vdata=None):
         target = 220 if item else 400
         floor = 160 if item else 250
     prompt = prompts.build(config.CATS[slot["cat"]]["label"], mode, item, seed, state["titles"][-40:],
-                           today.isoformat(), target, data=vdata)
+                           today.isoformat(), target, data=vdata) + note
     feedback, best = "", None
     for attempt in range(3):
         try:
@@ -211,6 +211,25 @@ def make_fixed(slot, mode, state, today):
     return None
 
 
+def checked(slot, mode, item, seed, state, today, data):
+    """Run the fact check now; if it fails for a fixable reason, rewrite once using the checker's reason."""
+    passed, why = gate.review(data, item, mode, today, state["titles"])
+    if not passed and not why.startswith(("only one publisher", "check could not run", "too similar")):
+        print("   fact check said:", why, "-> rewriting once")
+        llm.DEADLINE = time.monotonic() + 300
+        note = ("\n\nA FACT CHECKER REJECTED YOUR ARTICLE: %s\nWrite it again. Remove every claim the source items "
+                "do not support. A shorter article is fine. Return the complete JSON." % why)
+        try:
+            new = write(slot, mode, item, seed, state, today, note=note)
+            if new:
+                data = new
+                passed, why = gate.review(data, item, mode, today, state["titles"])
+        except Exception as e:
+            print("   rewrite failed:", e)
+    data["_gate"] = (passed, why)
+    return data
+
+
 def make_article(slot, mode, state, today):
     if mode.get("kind") == "fixed":
         return make_fixed(slot, mode, state, today)
@@ -233,6 +252,8 @@ def make_article(slot, mode, state, today):
     for m, item, seed in attempts:
         data = write(slot, m, item, seed, state, today)
         if data:
+            if item:
+                data = checked(slot, m, item, seed, state, today, data)
             return m, item, seed, data
         if item:
             state["seen"].append(item["id"])
@@ -520,7 +541,7 @@ def run(mode_name, only, force):
                         payload["date_gmt"] = times[slot["id"]].astimezone(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%S")
                     r = None                                     # SEO UPDATE: the weekly OTT page is UPDATED instead of making a new one
                     if m.get("key") != "GOLD" and payload["status"] != "draft":
-                        passed, why = gate.review(data, item, m, today, state["titles"])
+                        passed, why = data.get("_gate") or gate.review(data, item, m, today, state["titles"])
                         # publish evergreen posts that are held only for having no news source
                         if (not passed and "no single news source" in why and not item
                                 and not m.get("health") and not m.get("sensitive")
