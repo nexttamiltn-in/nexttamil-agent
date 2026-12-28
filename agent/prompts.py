@@ -109,12 +109,16 @@ FIXED_COLUMNS = {
         "label": "JOBS - TNPSC and government job updates",
         "category": "Campus",
         "when": "on every new notification, otherwise 2 posts per week",
-        "min_words": 300,
+        "min_words": 200,
+        "extra_rules": (
+            "\n\nJOBS COLUMN: plain, clear Tamil mixed with English. No slang, no jokes, no filler; these replace the VOICE rules. "
+            "If VERIFIED DATA has neither a vacancy count nor a last date, return {\"skip\": true}."
+        ),
         "brief": (
             "Job notification explainer for students and job seekers (TNPSC and other government jobs). "
             "Use ONLY VERIFIED DATA for: department, exam name, number of vacancies, qualification, age limit, application start and last date, fee, and the official link. "
-            "Anything missing in the data: write 'அதிகாரப்பூர்வ அறிவிப்பில் பார்க்கவும்' - never guess. "
-            "Structure: <h2> short overview, <h2> தகுதி (qualification and age) as a <ul>, <h2> முக்கிய தேதிகள் as a <ul>, <h2> எப்படி விண்ணப்பிப்பது as numbered <ol>. "
+            "Never guess. Leave out missing details and say just once that they are in the official notification. "
+            "Structure (include a section only if the data has something for it): <h2> short overview, <h2> தகுதி (qualification and age) as a <ul>, <h2> முக்கிய தேதிகள் as a <ul>, <h2> எப்படி விண்ணப்பிப்பது as numbered <ol>. "
             "Always include the official website link as an <a> tag exactly as given in the data and tell readers to verify details on the official notification. "
             "No guarantees of selection, no paid coaching promotion."
         ),
