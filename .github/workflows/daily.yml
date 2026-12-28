@@ -2,23 +2,23 @@ name: Next Tamil daily posts
 
 on:
   schedule:
-    - cron: "30 17 * * *"            # 23:00 IST every night - creates & schedules TOMORROW's posts
-    # ---- gold + silver rate: 9:40 to 10:50 IST, never published at or after 11:00 ----
-    - cron: "10,25,40,55 4 * * *"    # 09:40, 09:55, 10:10, 10:25 IST
-    - cron: "10,20 5 * * *"          # 10:40, 10:50 IST
+    - cron: "30 17 * * *"            # 11:00 PM IST - creates and schedules TOMORROW's posts
+    # gold + silver rate checks (never published at or after 11:00 AM IST)
+    - cron: "10,25,40,55 4 * * *"    # 9:40, 9:55, 10:10, 10:25 AM IST
+    - cron: "10,20 5 * * *"          # 10:40, 10:50 AM IST
   workflow_dispatch:
     inputs:
       mode:
-        description: "check = test logins | dry_run = previews only | live = really post | pages = create About/Contact/Policy pages | audit = list posts with foreign-language words | fixposts = auto-fix them | seofix = apply seo_fixes.json (SEO title + meta) | goldcheck = show the gold/silver rate read from the 3 websites"
+        description: "live = post | dry_run = preview only | check = test logins | goldcheck = show gold rate"
         type: choice
-        options: [live, dry_run, check, pages, audit, fixposts, seofix, goldcheck]
+        options: [live, dry_run, check, goldcheck]
         default: live
       only:
-        description: "Only this slot id (e.g. trend-1, buzz-movies, buzz-tv, wellness, gold-rate) - optional"
+        description: "Only this slot id (e.g. trend-1, cu-1, gold-rate) - optional"
         required: false
         default: ""
       force:
-        description: "Create again even if the slot is already done today"
+        description: "Create again even if already done (can make duplicate posts)"
         type: boolean
         default: false
 
@@ -45,16 +45,16 @@ jobs:
           cache: pip
 
       - name: Install Python packages
-        run: pip install -r requirements.txt
+        run: pip install -r requirements.txt Pillow
 
-      # Cheap check first: is the new Chennai rate out and do the sources agree? If not, stop here (no browser install).
+      # stop early (no browser install) if today's gold rate is not ready
       - name: Gold rate gate
         id: gate
         if: env.IS_GOLD_CRON == 'true'
         run: python -m agent.main --mode goldgate
 
-      - name: Install fonts + browser (for feature images)
-        if: github.event.inputs.mode != 'seofix' && github.event.inputs.mode != 'goldcheck' && steps.gate.outputs.go != 'false'
+      - name: Install fonts and browser (for feature images)
+        if: github.event.inputs.mode != 'goldcheck' && steps.gate.outputs.go != 'false'
         run: |
           sudo apt-get update -y
           sudo apt-get install -y fonts-noto-core fonts-noto-color-emoji
@@ -67,18 +67,10 @@ jobs:
           WP_USER: ${{ secrets.WP_USER }}
           WP_APP_PASSWORD: ${{ secrets.WP_APP_PASSWORD }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          GEMINI_MODELS: ${{ vars.GEMINI_MODELS }}
           ENABLE_WELLNESS: ${{ vars.ENABLE_WELLNESS }}
-          POST_MODE: ${{ vars.POST_MODE }}
-          START_TIME: ${{ vars.START_TIME }}
-          END_TIME: ${{ vars.END_TIME }}
-          DAILY_LIMIT: ${{ vars.DAILY_LIMIT }}
-          MAX_POSTS: "10"
+          POST_MODE: "schedule"
+          MAX_POSTS: "14"
           ALLOW_EVERGREEN: "true"
-          RUN_BUDGET_MIN: ${{ vars.RUN_BUDGET_MIN }}
-          GOLD_STRICT_GR: ${{ vars.GOLD_STRICT_GR }}
-          GOLD_GR_TOLERANCE: ${{ vars.GOLD_GR_TOLERANCE }}
-          OTT_SLUG: ${{ vars.OTT_SLUG }}
           MODE: ${{ github.event.inputs.mode || 'live' }}
           ONLY: ${{ github.event.inputs.only || (env.IS_GOLD_CRON == 'true' && 'gold-rate') || '' }}
           FORCE: ${{ github.event.inputs.force }}
