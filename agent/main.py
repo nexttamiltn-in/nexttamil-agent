@@ -413,6 +413,7 @@ def run(mode_name, only, force):
     try:
         from .imagegen import ImageMaker
         maker = ImageMaker().__enter__()
+        maker.use_bag(state.setdefault("design_bag", []))
     except Exception as e:
         print("!! image engine failed to start:", e)
         maker = None
