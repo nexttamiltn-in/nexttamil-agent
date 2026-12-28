@@ -329,7 +329,8 @@ for _slot in SLOTS:
 CU_NEWS = N("cu-news", "சினிமா செய்திகள்", "", "ta", brief="Tamil cinema and TV news.")
 CU_NEWS.update(feed="cineulagam", cinema=True, extra_rules=CINEMA_RULES + """
 - For this column do NOT name any website or publication and do not include any links, social media handles or brand of the source.
-  Say 'தகவல்களின்படி' instead. Write completely in your own words, with your own headline.""")
+  Say 'தகவல்களின்படி' instead. Write completely in your own words, with your own headline.
+- Use ONLY what the source text says. Do not add other film names, earlier work, cast chemistry, reasons, announcement status or words like 'சாதனை' / 'மைல்கல்' / 'record' unless the source text says it.""")
 CU_POSTS = int(os.environ.get("CINEMA_POSTS") or 3)
 for _n in range(1, CU_POSTS + 1):
     SLOTS.insert(len(SLOTS) - len(FIXED_SLOTS), S("cu-%d" % _n, "buzz", "12:00", [CU_NEWS], BUZZ_FUN, core=True, pri=1))
