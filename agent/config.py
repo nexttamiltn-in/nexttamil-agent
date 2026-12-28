@@ -208,7 +208,18 @@ SLOTS = [
         N("buzz-kisu", "கிசுகிசு - celebrity buzz", "celebrity viral news India entertainment", "en", when="3d",
           brief="Light, playful 'kisukisu' column. Only publicly reported industry news; label anything unconfirmed as a rumour; "
                 "never about private life, family, health or minors; no accusations."),
-        BUZZ_FUN], BUZZ_FUN, core=True),
+        N("cine-review", "புதிய பட விமர்சனங்கள்", "Tamil movie review", "en", when="3d",
+          brief="What published reviews say about a new Tamil film. Attribute every opinion to the publication named in the "
+                "sources. Never give your own review or rating, and never invent plot points, ratings or box office figures.")],
+      BUZZ_FUN, core=True),
+    S("cinema-stars", "buzz", "19:00", [
+        N("cine-actors", "நடிகர் & நடிகை செய்திகள்", "Tamil actor OR actress new film announcement OR trailer OR shooting", "en", when="2d",
+          brief="Professional film news about actors and actresses. Only what the sources report; nothing about private life, "
+                "family, health or minors."),
+        N("cine-interview", "பேட்டிகளில் சொன்னவை", "நடிகர் OR நடிகை பேட்டி திரைப்படம்", "ta", when="3d",
+          brief="What a film personality said in a published interview. Report only statements present in the sources, "
+                "in your own words, and name the publication. Never invent a quote, question or answer.")],
+      BUZZ_FUN, core=True, pri=1),
     S("tech-network", "tech-drop", "08:40", [
         N("net-recharge", "Recharge plans & offers", "Jio OR Airtel OR Vi OR BSNL recharge plan offer", "en", when="3d",
           brief="Explain plans in simple Tamil: price, validity, data, who it suits. Use only figures present in the sources."),
@@ -293,7 +304,7 @@ START_TIME = os.environ.get("START_TIME") or "01:00"
 END_TIME = os.environ.get("END_TIME") or "23:30"
 # Order of the slots through the day (night = evergreen / lighter topics, morning = trending, jobs, recharge...)
 ORDER = ["world-weird", "next-invent", "game-tricks", "home-gadgets", "tech-network", "trend-1", "campus-jobs",
-         "buzz-tv", "tech-phones", "cooking", "world-tamil", "health-women", "buzz-movies", "govt-services", "money-bank",
+         "buzz-tv", "cinema-stars", "tech-phones", "cooking", "world-tamil", "health-women", "buzz-movies", "govt-services", "money-bank",
          "play-sports", "bike-car", "fashion", "mobile-tricks", "trend-2", "wellness"]
 # Posts on these modes get a "confirm on the official website" note (jobs, loans, government services)
 OFFICIAL_MODES = {JOB_APPLY["id"], LOAN_GUIDE["id"], GOV_SERVICES["id"], "job-tn", "job-tn-ta", "bank-news",
