@@ -119,9 +119,43 @@ def google_trends_india(limit=20):
     return out
 
 
+# ---- Cineulagam (used with their permission: news text only, never their photos) ----
+CU_LIST = "https://cineulagam.com/latest"
+CU_GALLERY = ("புகைப்பட", "போட்டோ", "ஸ்டில்", "photos", "photoshoot", "stills")     # nothing to say without the photos
+
+
+def cineulagam_list(days=2):
+    """Newest articles first. The number at the end of each link is its publish time."""
+    page = _get(CU_LIST, headers=BROWSER_UA).decode("utf-8", "ignore")
+    found = {}
+    for m in re.finditer(r'<a[^>]+href="((?:https://cineulagam\.com)?/article/[a-z0-9-]+-(\d{10}))[^"]*"[^>]*>(.*?)</a>', page, re.S):
+        link, stamp, title = m.group(1), int(m.group(2)), _clean(m.group(3))
+        if link.startswith("/"):
+            link = "https://cineulagam.com" + link
+        if not title or time.time() - stamp > days * 86400 or any(w in title.lower() for w in CU_GALLERY):
+            continue
+        found[link] = {"id": uid(link), "title": title, "link": link, "source": "Cineulagam",
+                       "published": time.strftime("%d %b %Y", time.gmtime(stamp)), "stamp": stamp, "related": [], "snippet": ""}
+    return sorted(found.values(), key=lambda i: -i["stamp"])
+
+
+def cineulagam_text(item):
+    """Add the article's paragraphs (facts for the writer and the gate). Images and links are dropped."""
+    page = _get(item["link"], headers=BROWSER_UA).decode("utf-8", "ignore")
+    page = re.sub(r"(?is)<(script|style|noscript|figure|nav|footer|header)\b.*?</\1>", " ", page)
+    paras = [_clean(p) for p in re.findall(r"(?is)<p\b[^>]*>(.*?)</p>", page)]
+    text = " ".join(p for p in paras if len(p) > 60)[:2500]
+    if len(text) < 200:
+        return False
+    item["related"] = [{"title": item["title"], "snippet": text, "source": "Cineulagam"}]
+    return True
+
+
 def candidates(mode, seen, want=3):
     """Return up to `want` unseen, safe items for a news/trends mode."""
-    if mode["kind"] == "trends":
+    if mode.get("feed") == "cineulagam":
+        items = cineulagam_list()
+    elif mode["kind"] == "trends":
         try:
             items = google_trends_india()
         except Exception:
@@ -144,6 +178,13 @@ def candidates(mode, seen, want=3):
         if key in titles:
             continue
         titles.append(key)
+        if mode.get("feed") == "cineulagam":
+            try:
+                if not cineulagam_text(i):
+                    continue
+            except Exception as e:
+                print("   article not readable:", e)
+                continue
         out.append(i)
         if len(out) >= want:
             break
