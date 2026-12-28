@@ -130,10 +130,15 @@ def candidates(mode, seen, want=3):
     else:
         items = google_news(mode["query"], mode.get("lang", "en"), when=mode.get("when", "2d"))
     out, titles = [], []
+    if mode.get("cinema"):        # cinema: only sexual-crime / porn headlines are skipped
+        hard = ("rape", "molest", "porn", "பாலியல்", "வன்கொடுமை")
+        blocked_ = lambda t: any(w in (t or "").lower() for w in hard)
+    else:
+        blocked_ = blocked
     for i in items:
-        if i["id"] in seen or blocked(i["title"]) or len(i["title"]) < 12:
+        if i["id"] in seen or blocked_(i["title"]) or len(i["title"]) < 12:
             continue
-        if any(blocked(r.get("title", "")) for r in i.get("related", [])[:2]):
+        if any(blocked_(r.get("title", "")) for r in i.get("related", [])[:2]):
             continue
         key = re.sub(r"\W+", "", i["title"].lower())[:30]
         if key in titles:
