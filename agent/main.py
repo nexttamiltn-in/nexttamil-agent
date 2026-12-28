@@ -239,6 +239,23 @@ def make_article(slot, mode, state, today):
     raise sources.NotReady("no fresh, usable source for this slot")
 
 
+# ---------------------------------------------------------------- busy cinema day
+_CINEMA = re.compile(r"tamil (movie|film|actor|actress|cinema)|kollywood|நடிகர்|நடிகை|திரைப்பட", re.I)
+
+
+def cinema_busy():
+    """True when several of today's Google Trends are Tamil cinema stories."""
+    try:
+        items = sources.google_trends_india()
+    except Exception as e:
+        print("cinema trend check failed:", e)
+        return False
+    n = sum(1 for it in items
+            if _CINEMA.search(" ".join([it["title"]] + [r.get("title", "") for r in it.get("related", [])])))
+    print("Tamil cinema stories in today's trends:", n)
+    return n >= int(os.environ.get("CINEMA_BUSY") or 2)
+
+
 # ---------------------------------------------------------------- run
 def schedule_times(slots, now, today):
     """Slot publish times in IST; anything already past is pushed to 'soon' with 20-minute spacing.
@@ -409,6 +426,8 @@ def run(mode_name, only, force):
     post_mode = os.environ.get("POST_MODE", "draft").strip().lower()   # schedule | draft
     os.makedirs(OUT_DIR, exist_ok=True)
     made, failed, waiting = 0, [], []
+    swap = ("buzz-tv", "joke-weekly")          # on a busy cinema day these give way to cinema news
+    busy = any(s["id"] in swap for s in todo) and cinema_busy()
     run_start = time.monotonic()
     try:
         from .imagegen import ImageMaker
@@ -428,6 +447,9 @@ def run(mode_name, only, force):
             key = "%s:%s" % (today, slot["id"])
             idx = config.SLOTS.index(slot)
             mode = pick_mode(slot, idx, today)
+            if busy and slot["id"] in swap:
+                mode = next(x for s in config.SLOTS for x in s["modes"] if x["id"] == "cine-actors")
+                slot = dict(slot, cat="buzz", fallback=config.BUZZ_FUN)
             print("\n[%d/%d] %s (%s) -> %s" % (n + 1, len(todo), slot["id"], slot["time"], mode["label"]))
             if mode.get("key") == "GOLD" and not dry and not _in_gold_window():
                 print("   SKIPPED: outside the 9:40-11:00 IST window")
