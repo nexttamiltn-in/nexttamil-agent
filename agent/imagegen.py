@@ -1,8 +1,9 @@
-"""Branded 2560x1440 feature image (1280x720 design at 2x) rendered with headless Chromium (Tamil shaping + emoji)."""
+"""Branded 4K (3840x2160) feature image (1280x720 design at 3x) rendered with headless Chromium (Tamil shaping + emoji)."""
 import base64
 import hashlib
 import html
 import io
+import math
 import os
 import random
 
@@ -33,9 +34,8 @@ ICONS = ['M9.101 23.691v-7.98H6.627v-3.667h2.474v-1.58c0-4.085 1.848-5.978 5.858
 HOOKS = ("🔥 மிஸ் பண்ணாதீங்க!", "👀 இதை கவனிச்சீங்களா?", "⚡ உடனே தெரிஞ்சுக்கோங்க", "📢 முக்கிய அப்டேட்")
 SAD = ("உயிரிழ", "பலி", "மரணம்", "காலமானார்", "விபத்து", "கொலை", "தற்கொலை", "வெள்ளம்", "நிலநடுக்கம்")  # no hook on these
 
-# crisp white edge around the logo (zero blur)
-EDGE = ("drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff) "
-        "drop-shadow(0 2px 0 #fff) drop-shadow(0 -2px 0 #fff)")
+# the white outline is drawn into the logo itself (see _outline), so no CSS shadow is needed
+EDGE = "none"
 
 _HEAD = "<div style='left:56px;top:30px'>__LOGOTEXT__</div><div class=p style='right:56px;top:46px;background:%s;color:%s'>__CAT__</div>"
 # (body style, content, chip background, chip text, footer colour, hook top)
@@ -52,6 +52,66 @@ NEW = [
     ("background:#b6f500",
      "<div style='left:0;top:0;width:1280px;height:330px;background:#5b21b6;clip-path:polygon(0 0,100% 0,100% 70%,0 100%)'></div><div style='left:520px;top:85px;font-size:200px'>__EMOJI__</div><h1 data-max='260' style='left:60px;top:370px;width:1160px;color:#160a30'>__HEADLINE__</h1>",
      "#fff", "#160a30", "#160a30", 262),
+    ('background:linear-gradient(135deg,#ff512f,#f09819)',
+     "<div style='right:60px;top:160px;width:400px;height:400px;border-radius:50%;background:#fff'></div><div style='right:120px;top:215px;font-size:240px'>__EMOJI__</div><h1 data-max='340' style='left:60px;top:250px;width:730px;text-shadow:4px 5px 0 #0006'>__HEADLINE__</h1>",
+     '#fff', '#d9430f', '#fff', 140),
+    ('background:linear-gradient(135deg,#00c6fb,#005bea)',
+     "<div style='left:40px;top:215px;width:860px;height:400px;background:#fff;border-radius:40px 120px 40px 120px'></div><h1 data-max='310' style='left:95px;top:260px;width:750px;color:#07184a'>__HEADLINE__</h1><div style='right:60px;top:240px;font-size:260px;transform:rotate(-12deg)'>__EMOJI__</div>",
+     '#ffe14d', '#111', '#fff', 140),
+    ('background:#0b0b14',
+     "<div style='right:70px;top:170px;width:370px;height:370px;border:8px solid #fff;border-radius:60px;box-shadow:0 0 0 8px #00f5d4,0 0 0 16px #f72585;transform:rotate(6deg)'></div><div style='right:130px;top:230px;font-size:210px'>__EMOJI__</div><h1 data-max='340' style='left:60px;top:250px;width:700px;'>__HEADLINE__</h1>",
+     '#f72585', '#fff', '#00f5d4', 140),
+    ('background:linear-gradient(135deg,#fbc2eb,#a6c1ee)',
+     "<div style='right:70px;top:210px;font-size:280px;transform:rotate(10deg)'>__EMOJI__</div><h1 data-max='340' style='left:60px;top:250px;width:790px;color:#2a0a4a'>__HEADLINE__</h1>",
+     '#2a0a4a', '#fff', '#2a0a4a', 140),
+    ('background:#111',
+     "<div style='right:0;top:0;width:520px;height:720px;background:#ccff00;clip-path:polygon(25% 0,100% 0,100% 100%,0 100%)'></div><div style='right:70px;top:230px;font-size:240px'>__EMOJI__</div><h1 data-max='340' style='left:60px;top:250px;width:740px;'>__HEADLINE__</h1>",
+     '#111', '#ccff00', '#fff', 140),
+    ('background:linear-gradient(135deg,#7f00ff,#e100ff)',
+     "<div style='left:-100px;top:560px;width:1480px;height:400px;background:#ffd60a;border-radius:50%'></div><div style='right:80px;top:180px;font-size:250px;transform:rotate(-8deg)'>__EMOJI__</div><h1 data-max='310' style='left:60px;top:240px;width:780px;text-shadow:4px 5px 0 #0007'>__HEADLINE__</h1>",
+     '#fff', '#7f00ff', '#1b0536', 134),
+    ('background:repeating-conic-gradient(from 0deg at 80% 52%,#ffdd00 0 10deg,#ffb700 10deg 20deg)',
+     "<div style='left:30px;top:225px;width:810px;height:390px;background:#fff;border:7px solid #111;border-radius:24px;transform:rotate(-1.5deg)'></div><div style='right:70px;top:230px;font-size:260px;transform:rotate(10deg)'>__EMOJI__</div><h1 data-max='340' style='left:70px;top:250px;width:740px;color:#111;'>__HEADLINE__</h1>",
+     '#111', '#ffdd00', '#111', 140),
+    ('background:linear-gradient(135deg,#ff9a8b,#ff6a88,#ff99ac)',
+     "<div style='right:65px;top:155px;width:390px;height:450px;background:#fff;transform:rotate(7deg);box-shadow:0 24px 50px #0006'></div><div style='right:95px;top:190px;width:330px;height:320px;background:linear-gradient(135deg,#43cbff,#9708cc);transform:rotate(7deg)'></div><div style='right:135px;top:240px;font-size:200px;transform:rotate(7deg)'>__EMOJI__</div><h1 data-max='340' style='left:60px;top:250px;width:720px;color:#fff;text-shadow:4px 5px 0 #0005'>__HEADLINE__</h1>",
+     '#fff', '#e0245e', '#fff', 140),
+    ('background:#e50914',
+     "<div style='left:0;top:580px;width:1280px;height:140px;background:#111'></div><div style='left:0;top:568px;width:1280px;height:12px;background:#ffd60a'></div><div style='right:60px;top:110px;font-size:120px'>__EMOJI__</div><h1 data-max='250' style='left:60px;top:255px;width:1140px;color:#fff;'>__HEADLINE__</h1>",
+     '#111', '#fff', '#fff', 140),
+    ('background:linear-gradient(180deg,#74ebd5,#9face6)',
+     "<div style='left:35px;top:230px;width:820px;height:340px;background:#fff;border-radius:60px'></div><div style='left:140px;top:545px;width:80px;height:80px;background:#fff;clip-path:polygon(0 0,100% 0,20% 100%)'></div><div style='right:60px;top:240px;font-size:270px'>__EMOJI__</div><h1 data-max='270' style='left:60px;top:265px;width:730px;color:#10214a;'>__HEADLINE__</h1>",
+     '#10214a', '#fff', '#10214a', 140),
+    ('background:linear-gradient(180deg,#fdf0d5 0 100%)',
+     "<div style='right:0;top:0;width:110px;height:720px;background:#e63946'></div><div style='right:110px;top:0;width:80px;height:720px;background:#f4a261'></div><div style='right:190px;top:0;width:60px;height:720px;background:#2a9d8f'></div><div style='right:40px;top:190px;width:340px;height:340px;border-radius:50%;background:#fff;border:10px solid #14213d'></div><div style='right:105px;top:250px;font-size:200px'>__EMOJI__</div><h1 data-max='340' style='left:60px;top:250px;width:760px;color:#14213d;'>__HEADLINE__</h1>",
+     '#14213d', '#fff', '#14213d', 140),
+    ('background:linear-gradient(135deg,#0ba360,#3cba92)',
+     "<div style='left:35px;top:230px;width:780px;height:380px;background:#ffffff2e;border:3px solid #ffffff80;border-radius:40px'></div><div style='right:60px;top:170px;width:380px;height:380px;border-radius:50%;background:#ffe66d'></div><div style='right:125px;top:235px;font-size:220px'>__EMOJI__</div><h1 data-max='320' style='left:60px;top:260px;width:700px;color:#fff;text-shadow:3px 4px 0 #0005'>__HEADLINE__</h1>",
+     '#fff', '#067a46', '#fff', 140),
+    ('background:linear-gradient(105deg,#3a1c71 0 62%,#d76d77 62% 80%,#ffaf7b 80%)',
+     "<div style='right:50px;top:220px;font-size:260px;transform:rotate(-8deg)'>__EMOJI__</div><h1 data-max='340' style='left:60px;top:250px;width:700px;color:#fff;text-shadow:5px 6px 0 #0006'>__HEADLINE__</h1>",
+     '#fff', '#3a1c71', '#fff', 140),
+    ('background:#161616',
+     "<div style='left:-60px;top:600px;width:1400px;height:34px;background:repeating-linear-gradient(45deg,#ffd60a 0 30px,#111 30px 60px);transform:rotate(-1deg)'></div><div style='right:60px;top:160px;width:390px;height:390px;background:#ffd60a;border-radius:40px;transform:rotate(-5deg)'></div><div style='right:135px;top:235px;font-size:220px'>__EMOJI__</div><h1 data-max='300' style='left:60px;top:265px;width:760px;color:#fff;'>__HEADLINE__</h1>",
+     '#ffd60a', '#111', '#fff', 140),
+    ('background:radial-gradient(#fff6 8px,transparent 9px) 0 0/64px 64px,#ff4fa3',
+     "<div style='left:40px;top:240px;width:1200px;height:360px;background:#fff;border-radius:36px;box-shadow:0 16px 0 #7a1350'></div><div style='right:80px;top:110px;font-size:140px;transform:rotate(14deg)'>__EMOJI__</div><h1 data-max='260' style='left:105px;top:270px;width:1070px;color:#3b0a2a;text-align:center'>__HEADLINE__</h1>",
+     '#3b0a2a', '#fff', '#fff', 140),
+    ('background:repeating-radial-gradient(circle at 100% 100%,#0077b6 0 70px,#023e8a 70px 140px)',
+     "<div style='right:70px;top:210px;font-size:250px'>__EMOJI__</div><h1 data-max='340' style='left:60px;top:250px;width:760px;color:#fff;text-shadow:5px 6px 0 #001233'>__HEADLINE__</h1>",
+     '#90e0ef', '#03045e', '#fff', 140),
+    ('background:#f1f1f1',
+     "<div style='right:50px;top:175px;width:400px;height:400px;background:#6d28d9'></div><div style='right:90px;top:215px;width:400px;height:400px;border:10px solid #111'></div><div style='right:150px;top:270px;font-size:210px'>__EMOJI__</div><h1 data-max='340' style='left:60px;top:250px;width:700px;color:#111;'>__HEADLINE__</h1>",
+     '#6d28d9', '#fff', '#111', 140),
+    ('background:radial-gradient(circle at 80% 100%,#ffd000,#ff6a00 35%,#c1121f 65%,#370617)',
+     "<div style='right:70px;top:190px;font-size:270px;transform:rotate(8deg)'>__EMOJI__</div><h1 data-max='340' style='left:60px;top:250px;width:750px;color:#fff;text-shadow:5px 6px 0 #370617'>__HEADLINE__</h1>",
+     '#ffd000', '#370617', '#fff', 140),
+    ('background:#0f172a',
+     "<div style='left:40px;top:135px;width:1200px;height:230px;border-radius:32px;background:linear-gradient(90deg,#f857a6,#ff5858,#ffb347)'></div><div style='right:90px;top:145px;font-size:165px'>__EMOJI__</div><h1 data-max='220' style='left:60px;top:385px;width:1140px;color:#fff;'>__HEADLINE__</h1>",
+     '#f857a6', '#fff', '#fff', 215),
+    ('background:linear-gradient(135deg,#e0c3fc,#8ec5fc)',
+     "<div style='right:70px;top:150px;width:390px;height:570px;background:#1e1248;border-radius:200px 200px 0 0'></div><div style='right:95px;top:175px;width:340px;height:545px;border:6px solid #ffe14d;border-radius:180px 180px 0 0'></div><div style='right:150px;top:270px;font-size:200px'>__EMOJI__</div><h1 data-max='340' style='left:60px;top:250px;width:720px;color:#1e1248;'>__HEADLINE__</h1>",
+     '#1e1248', '#fff', '#1e1248', 140),
 ]
 NEW_PAGE = """<!doctype html><html><head><meta charset="utf-8">
 <link href="https://fonts.googleapis.com/css2?family=Anek+Tamil:wght@800&display=swap" rel="stylesheet">
@@ -102,6 +162,27 @@ h1{font-size:__FS__px;line-height:1.3;font-weight:800;display:-webkit-box;-webki
 </div></body></html>"""
 
 
+def _outline(im, height=330):
+    """Sharpen-size the logo and add a smooth, solid white outline (no blur, no glow)."""
+    from PIL import Image, ImageChops
+
+    im = im.resize((max(1, round(im.width * height / im.height)), height), Image.LANCZOS)
+    r = max(4, round(height * 0.028))
+    big = Image.new("RGBA", (im.width + 2 * r, im.height + 2 * r), (255, 255, 255, 0))
+    big.paste(im, (r, r))
+    alpha = big.getchannel("A")
+    mask = alpha.copy()
+    for i in range(48):
+        t = 2 * math.pi * i / 48
+        moved = Image.new("L", big.size, 0)
+        moved.paste(alpha, (round(r * math.cos(t)), round(r * math.sin(t))))
+        mask = ImageChops.lighter(mask, moved)
+    edge = Image.new("RGBA", big.size, (255, 255, 255, 0))
+    edge.putalpha(mask)
+    edge.alpha_composite(big)
+    return edge
+
+
 def _logo_src():
     """Logo as a data URI, with the empty space cut off and the white background made transparent."""
     with open(LOGO, "rb") as f:
@@ -119,6 +200,7 @@ def _logo_src():
         box = im.getchannel("A").point(lambda a: 255 if a > 20 else 0).getbbox()
         if box:
             im = im.crop(box)
+        im = _outline(im)
         buf = io.BytesIO()
         im.save(buf, "PNG")
         raw = buf.getvalue()
@@ -175,8 +257,8 @@ class ImageMaker:
         from playwright.sync_api import sync_playwright
         self._pw = sync_playwright().start()
         self._browser = self._pw.chromium.launch(args=["--no-sandbox"])
-        # same 1280x720 design, drawn at 2x = 2560x1440
-        self._page = self._browser.new_page(viewport={"width": 1280, "height": 720}, device_scale_factor=2)
+        # same 1280x720 design, drawn at 3x = 3840x2160 (4K)
+        self._page = self._browser.new_page(viewport={"width": 1280, "height": 720}, device_scale_factor=3)
         self._bag, self._last = [], None
         return self
 
