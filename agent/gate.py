@@ -59,9 +59,9 @@ def review(data, item, mode, today, old_titles):
         extra = ("it is mostly filler or repetition; it gives a reader nothing useful beyond the headline; " if not cinema
                  else "it states or suggests that an accused person is guilty; it gives a suicide method or reason; ")
         r = llm.generate_json(CHECKER, (
-            "TODAY: %s\n\nSOURCE HEADLINES (the only allowed facts):\n%s\n\nARTICLE:\n%s\n\n"
+            "TODAY: %s\n\nSOURCE TEXT - headlines and article text (the only allowed facts):\n%s\n\nARTICLE:\n%s\n\n"
             "Fail the article if ANY of these is true: a name, event, result, date or claim is not supported by the "
-            "headlines; it is old or already-over news; %sit states a rumour as fact.\n"
+            "source text (a faithful paraphrase or translation counts as supported); it is old or already-over news; %sit states a rumour as fact.\n"
             'Return {"pass": true or false, "problem": "short reason"}') % (today.isoformat(), src, article[:8000], extra))
         if isinstance(r, dict) and r.get("pass") is True:
             return True, ""
