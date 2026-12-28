@@ -6,6 +6,10 @@ from . import content, llm, sources
 
 CHECKER = "You are a strict news fact checker. Reply with one JSON object only."
 
+# cinema stories with these words accuse or affect a person: they need two publishers
+RISKY = re.compile(r"\b(court|police|arrest\w*|case|fir|complaint|accus\w*|fraud|drugs?|murder|suicide|dead|death|dies|died)\b"
+                   r"|நீதிமன்ற|கோர்ட்|போலீஸ்|கைது|வழக்கு|புகார்|மோசடி|கொலை|தற்கொலை|மரணம்|உயிரிழ|காலமானார்", re.I)
+
 
 def review(data, item, mode, today, old_titles):
     """Return (True, "") to publish, or (False, reason) to keep as draft."""
@@ -35,22 +39,25 @@ def review(data, item, mode, today, old_titles):
         matches = sources.google_news(item["title"], lang, limit=10, when="2d")
         found = matches + item.get("related", [])
         publishers = {x.get("source", "").strip().lower() for x in found + [item]} - {""}
-        if len(publishers) < 2:
+        cinema = bool(mode.get("cinema"))
+        risky = cinema and bool(RISKY.search(item["title"] + " " + data["title"] + " " + content.text_of(data["body_html"])))
+        if len(publishers) < 2 and (not cinema or risky):
             return False, "only one publisher reports this"
 
         src = "\n".join([item["title"]] + ["%s %s" % (x.get("title", ""), x.get("snippet", "")) for x in found])
         article = data["title"] + "\n" + content.text_of(data["body_html"])
         nums = lambda s: {n.replace(",", "") for n in re.findall(r"\d[\d,]*\d", s)}
-        unknown = nums(article) - nums(src) - {str(today.year)}
+        unknown = nums(article) - nums(src) - {str(today.year), "14416"}
         if unknown:
             return False, "numbers not found in sources: " + ", ".join(sorted(unknown)[:5])
 
+        extra = ("it is mostly filler or repetition; it gives a reader nothing useful beyond the headline; " if not cinema
+                 else "it states or suggests that an accused person is guilty; it gives a suicide method or reason; ")
         r = llm.generate_json(CHECKER, (
             "TODAY: %s\n\nSOURCE HEADLINES (the only allowed facts):\n%s\n\nARTICLE:\n%s\n\n"
             "Fail the article if ANY of these is true: a name, event, result, date or claim is not supported by the "
-            "headlines; it is old or already-over news; it is mostly filler or repetition; it gives a reader nothing "
-            "useful beyond the headline; it states a rumour as fact.\n"
-            'Return {"pass": true or false, "problem": "short reason"}') % (today.isoformat(), src, article[:8000]))
+            "headlines; it is old or already-over news; %sit states a rumour as fact.\n"
+            'Return {"pass": true or false, "problem": "short reason"}') % (today.isoformat(), src, article[:8000], extra))
         if isinstance(r, dict) and r.get("pass") is True:
             return True, ""
         return False, str((r or {}).get("problem", "fact check failed"))[:200]
