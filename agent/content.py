@@ -211,8 +211,6 @@ def fix_fields(d):
     for k in ("title", "meta_description", "excerpt", "image_headline"):
         if d.get(k):
             d[k] = fix_text(str(d[k])).strip()
-    if d.get("title"):
-        d["title"] = trim_title(d["title"])
     if d.get("meta_description"):
         d["meta_description"] = trim_title(d["meta_description"], DESC_MAX)
     if d.get("body_html"):
