@@ -120,6 +120,18 @@ class WP:
             page += 1
         return out
 
+    def all_titles(self):
+        """(title, slug) of every post on the site, for the duplicate check."""
+        out, page = [], 1
+        while True:
+            r = self._req("GET", "/posts", params={"per_page": 100, "page": page, "context": "edit",
+                                                   "status": "publish,future,draft,pending,private",
+                                                   "_fields": "title,slug"})
+            out += [((p.get("title") or {}).get("raw", ""), p.get("slug", "")) for p in r.json()]
+            if page >= int(r.headers.get("X-WP-TotalPages") or 1):
+                return out
+            page += 1
+
     def update_post(self, post_id, payload):
         return self._req("POST", "/posts/%d" % post_id, json=payload).json()
 
