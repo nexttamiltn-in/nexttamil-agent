@@ -10,7 +10,7 @@ import sys
 import time
 import traceback
 
-from . import config, content, gate, llm, pongal, prompts, sources
+from . import config, content, gate, llm, pongal, prompts, quality, sources
 from .wp import WP, WPError
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -103,6 +103,9 @@ def validate(d, floor, src_texts):
         hard.append("copied wording from the sources (%d long matches) - rewrite fully in your own words" % ov)
     if len(d["meta_description"].strip()) < 90:
         hard.append("meta_description too short (need 100-140 characters)")
+    bad_title = quality.title_problem(d["title"], content.TITLE_MAX)
+    if bad_title:
+        hard.append(bad_title)
     kw = d["focus_keyword"].strip().lower()
     if kw not in d["title"].lower():
         soft.append("title")
@@ -120,7 +123,7 @@ def write(slot, mode, item, seed, state, today, vdata=None, note=""):
     else:
         target = 220 if item else 400
         floor = 160 if item else 250
-    prompt = prompts.build(config.CATS[slot["cat"]]["label"], mode, item, seed, state["titles"][-40:],
+    prompt = prompts.build(config.CATS[slot["cat"]]["label"], mode, item, seed, state["titles"][-120:],
                            today.isoformat(), target, data=vdata) + note
     feedback, best = "", None
     for attempt in range(3):
@@ -164,6 +167,14 @@ def write(slot, mode, item, seed, state, today, vdata=None, note=""):
     # NOTE: the old fix that glued "<keyword> - " in front of the meta description was removed:
     # it made descriptions look spammy and hurt click-through. The prompt now asks for the keyword.
     return data
+
+
+def more_seeds(mode, state, today, slot_id):
+    """Today's topic first, then two spare topics in case it is rejected."""
+    first = pick_seed(mode, state, today, slot_id)
+    used = state["seeds"].get(mode["id"], [])
+    spare = [s for s in mode["seeds"] if s != first and s not in used]
+    return [first] + spare[:2]
 
 
 def make_fixed(slot, mode, state, today):
@@ -230,7 +241,24 @@ def checked(slot, mode, item, seed, state, today, data):
     return data
 
 
-def make_article(slot, mode, state, today):
+def rejected(slot, m, item, data, state, today, existing):
+    """Why this article must not be auto-published ("" = fine). Another story/topic is then tried."""
+    old = quality.duplicate_of(data["title"], content.clean_slug(data.get("slug")), existing)
+    if old:
+        return "duplicate of: " + old
+    if data.get("_foreign"):
+        return "foreign words remained"
+    passed, why = data.get("_gate") or gate.review(data, item, m, today, state["titles"])
+    if (not passed and "no single news source" in why and not item and not m.get("health")
+            and not m.get("sensitive") and not any(w in slot["id"] for w in ("money", "jobs"))):
+        passed = True
+    if passed:
+        data["_gate"] = (True, "")
+        return ""
+    return why
+
+
+def make_article(slot, mode, state, today, existing=()):
     if mode.get("kind") == "fixed":
         return make_fixed(slot, mode, state, today)
     attempts = []
@@ -246,15 +274,23 @@ def make_article(slot, mode, state, today):
         attempts += [(mode, it, None) for it in items]
         if os.environ.get("ALLOW_EVERGREEN", "").lower() == "true":
             fb = slot["fallback"]
-            attempts.append((fb, None, pick_seed(fb, state, today, slot["id"])))
+            attempts += [(fb, None, s) for s in more_seeds(fb, state, today, slot["id"])]
     elif os.environ.get("ALLOW_EVERGREEN", "").lower() == "true":
-        attempts.append((mode, None, pick_seed(mode, state, today, slot["id"])))
+        attempts += [(mode, None, s) for s in more_seeds(mode, state, today, slot["id"])]
+    tries = 0
     for m, item, seed in attempts:
+        if tries >= 6:                      # protect the free Gemini quota
+            break
+        tries += 1
+        llm.DEADLINE = time.monotonic() + 300
         data = write(slot, m, item, seed, state, today)
         if data:
             if item:
                 data = checked(slot, m, item, seed, state, today, data)
-            return m, item, seed, data
+            why = rejected(slot, m, item, data, state, today, existing)
+            if not why:
+                return m, item, seed, data
+            print("   not used (%s) -> trying another" % why)
         if item:
             state["seen"].append(item["id"])
     raise sources.NotReady("no fresh, usable source for this slot")
@@ -444,6 +480,7 @@ def run(mode_name, only, force):
     if not dry:
         wp = WP(config.SITE_URL, os.environ["WP_USER"], os.environ["WP_APP_PASSWORD"])
         wp.me()
+    existing = wp.all_titles() if wp else []      # stops the run if the list cannot be read
     post_mode = os.environ.get("POST_MODE", "draft").strip().lower()   # schedule | draft
     os.makedirs(OUT_DIR, exist_ok=True)
     made, failed, waiting = 0, [], []
@@ -477,7 +514,7 @@ def run(mode_name, only, force):
                 continue
             try:
                 _PENDING.clear()
-                res = make_article(slot, mode, state, today)
+                res = make_article(slot, mode, state, today, existing)
                 if not res:
                     raise sources.NotReady("no usable article produced")
                 m, item, seed, data = res
@@ -542,11 +579,6 @@ def run(mode_name, only, force):
                     r = None                                     # SEO UPDATE: the weekly OTT page is UPDATED instead of making a new one
                     if m.get("key") != "GOLD" and payload["status"] != "draft":
                         passed, why = data.get("_gate") or gate.review(data, item, m, today, state["titles"])
-                        # publish evergreen posts that are held only for having no news source
-                        if (not passed and "no single news source" in why and not item
-                                and not m.get("health") and not m.get("sensitive")
-                                and not any(w in slot["id"] for w in ("money", "jobs"))):
-                            passed = True
                         if not passed:
                             print("   HELD AS DRAFT:", why)
                             payload["status"] = "draft"
@@ -574,6 +606,7 @@ def run(mode_name, only, force):
                         print("   NOTE: Rank Math fields NOT saved - the plugin has not registered them for the REST API")
                     state["done"][key] = {"title": title, "url": r.get("link"), "id": r.get("id"), "status": r.get("status"),
                                           "when": payload.get("date_gmt", payload["status"])}
+                    existing.append((title, slug))
                     state["titles"].append(title)
                     state["slot_titles"].setdefault(slot["id"], []).append(title)
                     if item:
