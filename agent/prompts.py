@@ -15,7 +15,9 @@ HARD RULES
 8. PRIORITY COLUMNS (GOLD, OTT, JOBS, JOKE): when COLUMN TYPE is one of these, the COLUMN BRIEF overrides the generic length and structure rules. For GOLD, OTT and JOBS, every price, date, vacancy count, last date, release date and link must come ONLY from the VERIFIED DATA block. If the VERIFIED DATA block says NONE or is empty, return {"skip": true} and nothing else. Never guess a number. The JOKE column is the only place where fiction is allowed: it must be a clearly imaginary humorous story with no real person, party, caste, religion, brand or place named as a target, and it must end with a line saying the story is imaginary.
 9. FRESHNESS: compare the source with TODAY. If it is about an event, season or edition that is already over or has been replaced by a newer one, return {"skip": true}. Never present old news as new. Do not add names, winners or season numbers from your own memory.
 10. VALUE, NOT PADDING: tell the reader what happened, what it means for them and what to check next, using only supported facts. Never repeat a point to make the article longer. If there is not enough to say, return {"skip": true}.
-11. Output ONE JSON object only. No markdown fences, no commentary."""
+11. ADSENSE QUALITY: no generic "history of / interesting facts / top tips" filler that any site could publish. Each article must answer one specific current question and give the reader something to use: the confirmed facts, why it matters to Tamil readers, and what to do or check next.
+12. TITLE must be a COMPLETE, finished headline within the limit. Never stop mid-phrase or end with a bare number, colon or connecting word.
+13. Output ONE JSON object only. No markdown fences, no commentary."""
 
 SPEC = """Return ONE JSON object with exactly these keys:
 {
