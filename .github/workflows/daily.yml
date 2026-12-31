@@ -69,7 +69,7 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           ENABLE_WELLNESS: ${{ vars.ENABLE_WELLNESS }}
           POST_MODE: "schedule"
-          MAX_POSTS: "14"
+          MAX_POSTS: "10"
           ALLOW_EVERGREEN: "true"
           MODE: ${{ github.event.inputs.mode || 'live' }}
           ONLY: ${{ github.event.inputs.only || (env.IS_GOLD_CRON == 'true' && 'gold-rate') || '' }}
