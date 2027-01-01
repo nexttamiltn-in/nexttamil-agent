@@ -187,11 +187,12 @@ def build(cat_label, mode, item, seed, recent_titles, today, min_words, data=Non
             p.append("\nTASK: write the humorous story now. LENGTH: at least %d Tamil words in body_html." % words)
         else:
             p.append("\nTASK: write this priority column now using only VERIFIED DATA. If VERIFIED DATA is NONE, return {\"skip\": true}. "
-                     "LENGTH: at least %d Tamil words in body_html; do not pad with invented facts - if there is little data, stay short and clear." % words)
+                     "LENGTH: at least %d Tamil words in body_html; do not pad with invented facts - reach the length by explaining each verified item in 2-3 clear sentences, using only what VERIFIED DATA says." % words)
     elif item:
         p.append("\nSOURCE ITEMS (facts only - never copy wording):\n" + _fmt_item(item))
         p.append("\nTASK: write an original article about this story using only the facts above.\n"
-                 "LENGTH: about %d Tamil words in body_html if the facts support it. Shorter is better than padding." % min_words)
+                 "LENGTH (important - earlier drafts were too short): about %d Tamil words in body_html = hook (40 words) + 3 <h2> sections "
+                 "of 60-80 words each + closing question (20 words). Explain the facts clearly; never invent new ones." % min_words)
     else:
         p.append("\nTOPIC AREA: %s" % seed)
         p.append("\nTASK: choose ONE specific, searchable angle inside this topic area (a question a reader would really Google) and write an original, "
