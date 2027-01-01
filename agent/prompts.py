@@ -191,8 +191,8 @@ def build(cat_label, mode, item, seed, recent_titles, today, min_words, data=Non
     elif item:
         p.append("\nSOURCE ITEMS (facts only - never copy wording):\n" + _fmt_item(item))
         p.append("\nTASK: write an original article about this story using only the facts above.\n"
-                 "LENGTH (important - earlier drafts were too short): about %d Tamil words in body_html = hook (40 words) + 3 <h2> sections "
-                 "of 60-80 words each + closing question (20 words). Explain the facts clearly; never invent new ones." % min_words)
+                 "LENGTH (important - earlier drafts were too short): about %d Tamil words in body_html = hook (40 words) + 2 <h2> sections "
+                 "of 60-70 words each + closing question (20 words). Explain the facts clearly; never invent new ones." % min_words)
     else:
         p.append("\nTOPIC AREA: %s" % seed)
         p.append("\nTASK: choose ONE specific, searchable angle inside this topic area (a question a reader would really Google) and write an original, "
