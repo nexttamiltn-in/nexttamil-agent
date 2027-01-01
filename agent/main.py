@@ -121,8 +121,8 @@ def write(slot, mode, item, seed, state, today, vdata=None, note=""):
         target = int(mode.get("min_words", 250))
         floor = int(target * 0.7)
     else:
-        target = 260 if item else 400
-        floor = 160 if item else 250
+        target = 200 if item else 400
+        floor = 120 if item else 250
     prompt = prompts.build(config.CATS[slot["cat"]]["label"], mode, item, seed, state["titles"][-120:],
                            today.isoformat(), target, data=vdata) + note
     feedback, best = "", None
