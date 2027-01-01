@@ -121,7 +121,7 @@ def write(slot, mode, item, seed, state, today, vdata=None, note=""):
         target = int(mode.get("min_words", 250))
         floor = int(target * 0.7)
     else:
-        target = 220 if item else 400
+        target = 260 if item else 400
         floor = 160 if item else 250
     prompt = prompts.build(config.CATS[slot["cat"]]["label"], mode, item, seed, state["titles"][-120:],
                            today.isoformat(), target, data=vdata) + note
@@ -144,6 +144,11 @@ def write(slot, mode, item, seed, state, today, vdata=None, note=""):
         if hard:
             print("   problems:", "; ".join(hard))
             feedback = "\n\nYOUR LAST ANSWER HAD PROBLEMS. Fix them and return the complete JSON again: " + "; ".join(hard)
+            if any(h.startswith("body far too short") for h in hard):
+                # the model cannot see its last answer, so send it back and ask for an expansion
+                feedback += ("\n\nYOUR PREVIOUS body_html:\n%s\n\nDo NOT start again. Keep it and ADD 2 new paragraphs "
+                             "(about %d more words) that explain the facts you already have. Do not invent anything."
+                             % (data["body_html"], max(60, target - content.word_count(content.sanitize(data["body_html"])))))
             continue
         wc = content.word_count(data["body_html"])
         bad = content.find_bad_tokens(content.fields_text(data))
@@ -229,7 +234,7 @@ def checked(slot, mode, item, seed, state, today, data):
         print("   fact check said:", why, "-> rewriting once")
         llm.DEADLINE = time.monotonic() + 300
         note = ("\n\nA FACT CHECKER REJECTED YOUR ARTICLE: %s\nWrite it again. Remove every claim the source items "
-                "do not support. A shorter article is fine. Return the complete JSON." % why)
+                "do not support. Keep it as long as the supported facts allow. Return the complete JSON." % why)
         try:
             new = write(slot, mode, item, seed, state, today, note=note)
             if new:
